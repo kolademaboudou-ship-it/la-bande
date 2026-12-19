@@ -2,7 +2,7 @@ import Link from "next/link";
 import { site } from "@/data/site";
 import { WhatsAppIcon } from "@/components/ui/Icons";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import MobileMenu from "./MobileMenu";
+
 
 export default function Header() {
   return (
@@ -35,9 +35,8 @@ export default function Header() {
       </nav>
 
       {/* Mobile nav */}
-      <div className="flex md:hidden gap-2">
+      <div className="flex md:hidden">
         <ThemeToggle />
-        <MobileMenu />
       </div>
     </header>
   );
