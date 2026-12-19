@@ -74,7 +74,7 @@ export default function ChatBubbles() {
     <div ref={ref} className="w-full md:w-[33.3%]">
       <div
         ref={scrollRef}
-        className="flex flex-col gap-2 max-h-[260px] md:max-h-[360px] overflow-y-auto hide-scrollbar"
+        className="flex flex-col gap-2"
       >
         {messages.map((b, i) => {
           if (i > activeIndex) return null;
