@@ -8,7 +8,7 @@ export default function WhatsAppSection() {
     <section className="max-w-[1280px] mx-auto px-5 md:px-8 pt-8 md:pt-[60px] pb-24 md:pb-[120px]">
       <FadeIn>
       <div className="rounded-[28px] md:rounded-[36px] bg-surface border-2 border-line p-6 md:p-[clamp(28px,5vw,64px)] flex flex-col md:flex-row gap-2 md:gap-12 md:items-center md:justify-between">
-        <div className="flex-[1_1_420px] min-w-0 text-center md:text-left">
+        <div className="min-w-0 text-center md:text-left md:flex-[1_1_420px]">
           <p className="m-0 mb-4 font-bold tracking-[2px] uppercase text-xs md:text-sm text-wa">
             Le groupe WhatsApp
           </p>
