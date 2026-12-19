@@ -17,7 +17,7 @@ export default function WhatsAppSection() {
   return (
     <section className="max-w-[1280px] mx-auto px-5 md:px-8 pt-8 md:pt-[60px] pb-24 md:pb-[120px]">
       <FadeIn>
-      <div className="rounded-[28px] md:rounded-[36px] bg-surface border-2 border-line p-6 md:p-[clamp(28px,5vw,64px)] flex flex-col md:flex-row flex-wrap gap-4 md:gap-12 items-center md:justify-between">
+      <div className="rounded-[28px] md:rounded-[36px] bg-surface border-2 border-line p-6 md:p-[clamp(28px,5vw,64px)] flex flex-col md:flex-row flex-wrap gap-6 md:gap-12 items-center md:justify-between">
         <div className="flex-[1_1_420px] min-w-0">
           <p className="m-0 mb-4 font-bold tracking-[2px] uppercase text-xs md:text-sm text-wa">
             Le groupe WhatsApp
@@ -38,16 +38,15 @@ export default function WhatsAppSection() {
             Rejoindre le groupe WhatsApp
           </a>
         </div>
-        {/* Mobile: horizontal scroll / Desktop: vertical stack */}
-        <div className="w-full md:w-auto md:flex-[0_1_380px]">
-          <div className="flex md:flex-col gap-3 overflow-x-auto md:overflow-x-visible hide-scrollbar pb-2 md:pb-0">
+        <div className="w-full md:w-auto md:flex-[0_1_320px] max-h-[280px] md:max-h-none overflow-y-auto hide-scrollbar">
+          <div className="flex flex-col gap-2 md:gap-2">
             {bubbles.map((b, i) => (
               <div
                 key={i}
-                className={`flex-none w-[260px] md:w-auto md:max-w-[300px] px-[14px] md:px-[18px] py-[10px] md:py-[14px] text-sm md:text-base ${
+                className={`max-w-[80%] md:max-w-[260px] px-[14px] md:px-[14px] py-[10px] md:py-[10px] text-sm md:text-sm ${
                   b.side === "left"
-                    ? "md:self-start rounded-[16px_16px_16px_4px] md:rounded-[20px_20px_20px_6px] bg-surface2"
-                    : "md:self-end rounded-[16px_16px_4px_16px] md:rounded-[20px_20px_6px_20px] bg-wagreen text-dark font-medium"
+                    ? "self-start rounded-[16px_16px_16px_4px] md:rounded-[20px_20px_20px_6px] bg-surface2"
+                    : "self-end rounded-[16px_16px_4px_16px] md:rounded-[20px_20px_6px_20px] bg-wagreen text-dark font-medium"
                 }`}
               >
                 {b.name && <><b className={b.color!}>{b.name}</b><br /></>}
