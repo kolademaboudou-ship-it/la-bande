@@ -1,23 +1,13 @@
 import { site } from "@/data/site";
 import { WhatsAppIcon } from "@/components/ui/Icons";
 import FadeIn from "@/components/ui/FadeIn";
-import TypeWriter from "@/components/ui/TypeWriter";
-
-const bubbles = [
-  { name: "Vibrooo", color: "text-pink", side: "left" as const, text: "On va aux Vodun Days ou pas ?", delay: 300 },
-  { name: null, color: null, side: "right" as const, text: "Évidemment. Je ramène la caméra 🎥", delay: 1800 },
-  { name: "Junior", color: "text-hl", side: "left" as const, text: "Et ce week-end, c'est chez qui ?", delay: 3200 },
-  { name: "Papa", color: "text-[#B78CFF]", side: "right" as const, text: "Chez moi. Ramenez la viande 🍖", delay: 4600 },
-  { name: "Vibrooo", color: "text-pink", side: "left" as const, text: "Qui filme cette fois ? 😂", delay: 5800 },
-  { name: null, color: null, side: "right" as const, text: "Stéphane, comme d'hab", delay: 7000 },
-  { name: "Junior", color: "text-hl", side: "left" as const, text: "Préparez-vous, ça va être chaud 🔥", delay: 8200 },
-] as const;
+import ChatBubbles from "@/components/home/ChatBubbles";
 
 export default function WhatsAppSection() {
   return (
     <section className="max-w-[1280px] mx-auto px-5 md:px-8 pt-8 md:pt-[60px] pb-24 md:pb-[120px]">
       <FadeIn>
-      <div className="rounded-[28px] md:rounded-[36px] bg-surface border-2 border-line p-6 md:p-[clamp(28px,5vw,64px)] flex flex-col md:flex-row flex-wrap gap-3 md:gap-12 items-stretch md:justify-between">
+      <div className="rounded-[28px] md:rounded-[36px] bg-surface border-2 border-line p-6 md:p-[clamp(28px,5vw,64px)] flex flex-col md:flex-row gap-3 md:gap-12 md:items-center md:justify-between">
         <div className="flex-[1_1_420px] min-w-0">
           <p className="m-0 mb-4 font-bold tracking-[2px] uppercase text-xs md:text-sm text-wa">
             Le groupe WhatsApp
@@ -38,23 +28,7 @@ export default function WhatsAppSection() {
             Rejoindre le groupe WhatsApp
           </a>
         </div>
-        <div className="w-full md:w-[33.3%] max-h-[280px] md:max-h-none overflow-y-auto hide-scrollbar">
-          <div className="flex flex-col gap-2">
-            {bubbles.map((b, i) => (
-              <div
-                key={i}
-                className={`max-w-[85%] px-[14px] py-[10px] text-sm ${
-                  b.side === "left"
-                    ? "self-start rounded-[16px_16px_16px_4px] md:rounded-[20px_20px_20px_6px] bg-surface2"
-                    : "self-end rounded-[16px_16px_4px_16px] md:rounded-[20px_20px_6px_20px] bg-wagreen text-dark font-medium"
-                }`}
-              >
-                {b.name && <><b className={b.color!}>{b.name}</b><br /></>}
-                <TypeWriter text={b.text} delay={b.delay} />
-              </div>
-            ))}
-          </div>
-        </div>
+        <ChatBubbles />
       </div>
       </FadeIn>
     </section>
