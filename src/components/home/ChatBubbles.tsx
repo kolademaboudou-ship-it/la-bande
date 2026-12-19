@@ -2,20 +2,63 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const messages = [
-  { name: "Vibrooo", color: "text-pink", side: "left" as const, text: "On va aux Vodun Days ou pas ?" },
-  { name: null, color: null, side: "right" as const, text: "Évidemment. Je ramène la caméra 🎥" },
-  { name: "Junior", color: "text-hl", side: "left" as const, text: "Et ce week-end, c'est chez qui ?" },
-  { name: "Papa", color: "text-[#B78CFF]", side: "right" as const, text: "Chez moi. Ramenez la viande 🍖" },
-  { name: "Vibrooo", color: "text-pink", side: "left" as const, text: "Qui filme cette fois ? 😂" },
-  { name: null, color: null, side: "right" as const, text: "Stéphane, comme d'hab" },
-  { name: "Junior", color: "text-hl", side: "left" as const, text: "Préparez-vous, ça va être chaud 🔥" },
+type Bubble = {
+  name: string | null;
+  color: string | null;
+  side: "left" | "right";
+  text: string;
+};
+
+const conversations: Bubble[][] = [
+  [
+    { name: "Vibrooo", color: "text-pink", side: "left", text: "On va aux Vodun Days ou pas ?" },
+    { name: null, color: null, side: "right", text: "Évidemment. Je ramène la caméra 🎥" },
+    { name: "Junior", color: "text-hl", side: "left", text: "Et ce week-end, c'est chez qui ?" },
+    { name: "Papa", color: "text-[#B78CFF]", side: "right", text: "Chez moi. Ramenez la viande 🍖" },
+    { name: "Vibrooo", color: "text-pink", side: "left", text: "Qui filme cette fois ? 😂" },
+    { name: null, color: null, side: "right", text: "Stéphane, comme d'hab" },
+    { name: "Junior", color: "text-hl", side: "left", text: "Préparez-vous, ça va être chaud 🔥" },
+  ],
+  [
+    { name: "Junior", color: "text-hl", side: "left", text: "Weloveya samedi, qui est chaud ?" },
+    { name: "Vibrooo", color: "text-pink", side: "left", text: "Moi je suis déjà prêt 💃" },
+    { name: "Papa", color: "text-[#B78CFF]", side: "right", text: "On y va en combien ?" },
+    { name: null, color: null, side: "right", text: "Toute la bande, comme toujours" },
+    { name: "Junior", color: "text-hl", side: "left", text: "Faut qu'on filme le moment où Papa danse" },
+    { name: "Papa", color: "text-[#B78CFF]", side: "right", text: "Vous êtes pas prêts 😤" },
+    { name: "Vibrooo", color: "text-pink", side: "left", text: "On verra ça samedi 👀" },
+  ],
+  [
+    { name: "Papa", color: "text-[#B78CFF]", side: "left", text: "Les gars, j'ai la vidéo d'hier" },
+    { name: "Vibrooo", color: "text-pink", side: "left", text: "Envoie envoie envoie 🔥" },
+    { name: null, color: null, side: "right", text: "Celle où Junior tombe ?" },
+    { name: "Junior", color: "text-hl", side: "right", text: "Supprimez ça immédiatement 🙃" },
+    { name: "Papa", color: "text-[#B78CFF]", side: "left", text: "Trop tard, c'est déjà sur TikTok" },
+    { name: "Vibrooo", color: "text-pink", side: "left", text: "MORT DE RIRE 😂😂😂" },
+    { name: "Junior", color: "text-hl", side: "right", text: "Je vous déteste tous" },
+  ],
+  [
+    { name: "Vibrooo", color: "text-pink", side: "left", text: "Cotonou Barbecue ce soir ?" },
+    { name: "Junior", color: "text-hl", side: "left", text: "Oui ! Qui ramène quoi ?" },
+    { name: "Papa", color: "text-[#B78CFF]", side: "right", text: "Moi je gère les boissons 🍹" },
+    { name: null, color: null, side: "right", text: "Stéphane s'occupe du feu" },
+    { name: "Vibrooo", color: "text-pink", side: "left", text: "Et Frédéric filme tout comme d'hab" },
+    { name: "Junior", color: "text-hl", side: "left", text: "On va encore faire des dégâts 🔥" },
+    { name: "Papa", color: "text-[#B78CFF]", side: "right", text: "RDV à 19h, soyez pas en retard" },
+  ],
 ];
+
+function getConversationIndex(): number {
+  const slot = Math.floor(Date.now() / (30 * 60 * 1000));
+  return slot % conversations.length;
+}
 
 const TYPING_SPEED = 35;
 const PAUSE_BETWEEN = 600;
 
 export default function ChatBubbles() {
+  const [convoIndex] = useState(getConversationIndex);
+  const messages = conversations[convoIndex];
   const [activeIndex, setActiveIndex] = useState(-1);
   const [charIndex, setCharIndex] = useState(0);
   const [started, setStarted] = useState(false);
@@ -45,7 +88,7 @@ export default function ChatBubbles() {
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, []);
+  }, [messages]);
 
   useEffect(() => {
     if (!started || activeIndex < 0 || activeIndex >= messages.length) return;
@@ -62,7 +105,7 @@ export default function ChatBubbles() {
     }
     const t = setTimeout(() => setCharIndex((c) => c + 1), TYPING_SPEED);
     return () => clearTimeout(t);
-  }, [started, activeIndex, charIndex]);
+  }, [started, activeIndex, charIndex, messages]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -72,10 +115,7 @@ export default function ChatBubbles() {
 
   return (
     <div ref={ref} className="w-full md:w-[33.3%]">
-      <div
-        ref={scrollRef}
-        className="flex flex-col gap-2"
-      >
+      <div ref={scrollRef} className="flex flex-col gap-2">
         {messages.map((b, i) => {
           if (i > activeIndex) return null;
           const isActive = i === activeIndex;
