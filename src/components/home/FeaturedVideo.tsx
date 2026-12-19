@@ -12,7 +12,7 @@ export default function FeaturedVideo() {
     <section className="max-w-[1280px] mx-auto px-5 md:px-8 pt-10 md:pt-[100px] pb-4 md:pb-10">
       <FadeIn>
       <div className="rounded-[28px] md:rounded-[36px] bg-hotpink text-dark p-7 pb-8 md:p-[clamp(28px,5vw,64px)] flex flex-col md:flex-row flex-wrap gap-6 md:gap-12 items-center">
-        <div className="flex-[1_1_380px] min-w-0">
+        <div className="flex-[1_1_380px] min-w-0 flex flex-col">
           <p className="m-0 mb-3 md:mb-4 font-bold tracking-[2px] uppercase text-xs md:text-sm">
             La vidéo culte · {event.name}
           </p>
@@ -24,9 +24,10 @@ export default function FeaturedVideo() {
               {video.description}
             </p>
           )}
+          <div className="flex-1" />
           <Link
             href={`/videos/${video.slug}`}
-            className="inline-flex items-center justify-center gap-[10px] h-[52px] md:h-auto md:px-7 md:py-[18px] px-6 rounded-full bg-dark text-[#F4F0FA] font-bold no-underline mt-6 md:mt-0 hover:opacity-85"
+            className="inline-flex items-center justify-center gap-[10px] h-[52px] md:h-auto md:px-7 md:py-[18px] px-6 rounded-full bg-dark text-[#F4F0FA] font-bold no-underline mt-6 md:mt-0 hover:opacity-85 self-start"
           >
             <PlayIcon size={14} />
             Regarder la vidéo
