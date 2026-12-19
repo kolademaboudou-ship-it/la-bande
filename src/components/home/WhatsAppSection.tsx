@@ -22,11 +22,10 @@ export default function WhatsAppSection() {
             href={site.whatsapp}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-3 px-6 md:px-8 py-3 md:py-5 rounded-full bg-wagreen text-dark font-extrabold text-base md:text-lg no-underline hover:opacity-85"
+            className="hidden md:inline-flex items-center gap-3 px-8 py-5 rounded-full bg-wagreen text-dark font-extrabold text-lg no-underline hover:opacity-85"
           >
             <WhatsAppIcon size={22} />
-            <span className="md:hidden">Rejoindre notre groupe</span>
-            <span className="hidden md:inline">Rejoindre le groupe WhatsApp</span>
+            Rejoindre le groupe WhatsApp
           </a>
         </div>
         <ChatBubbles />
