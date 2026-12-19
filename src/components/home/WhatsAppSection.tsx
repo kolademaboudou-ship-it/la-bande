@@ -29,18 +29,28 @@ export default function WhatsAppSection() {
           </a>
         </div>
         <div className="flex-[0_1_380px] flex flex-col gap-3 w-full md:w-auto">
+          {/* Vibrooo */}
           <div className="self-start max-w-[300px] px-[14px] md:px-[18px] py-[10px] md:py-[14px] rounded-[16px_16px_16px_4px] md:rounded-[20px_20px_20px_6px] bg-surface2 text-sm md:text-base">
-            <b className="text-pink">Vibrooo</b>
-            <span className="md:hidden"> · <TypeWriter text="On va aux Vodun Days ?" delay={300} /></span>
-            <span className="hidden md:inline"><br /><TypeWriter text="On va aux Vodun Days ou pas ?" delay={300} /></span>
+            <b className="text-pink">Vibrooo</b><br />
+            <TypeWriter text="On va aux Vodun Days ou pas ?" delay={300} />
           </div>
+          {/* Réponse verte */}
           <div className="self-end max-w-[300px] px-[14px] md:px-[18px] py-[10px] md:py-[14px] rounded-[16px_16px_4px_16px] md:rounded-[20px_20px_6px_20px] bg-wagreen text-dark text-sm md:text-base font-medium">
-            <TypeWriter text="Évidemment. Je ramène la caméra" delay={1800} />
+            <TypeWriter text="Évidemment. Je ramène la caméra 🎥" delay={1800} />
           </div>
+          {/* Junior */}
           <div className="self-start max-w-[300px] px-[14px] md:px-[18px] py-[10px] md:py-[14px] rounded-[16px_16px_16px_4px] md:rounded-[20px_20px_20px_6px] bg-surface2 text-sm md:text-base">
-            <b className="text-hl">Junior</b>
-            <span className="md:hidden"> · <TypeWriter text="Ce week-end, c'est chez qui ?" delay={3200} /></span>
-            <span className="hidden md:inline"><br /><TypeWriter text="Et ce week-end, c'est chez qui ?" delay={3200} /></span>
+            <b className="text-hl">Junior</b><br />
+            <TypeWriter text="Et ce week-end, c'est chez qui ?" delay={3200} />
+          </div>
+          {/* Papa */}
+          <div className="self-end max-w-[300px] px-[14px] md:px-[18px] py-[10px] md:py-[14px] rounded-[16px_16px_4px_16px] md:rounded-[20px_20px_6px_20px] bg-wagreen text-dark text-sm md:text-base font-medium">
+            <TypeWriter text="Chez moi. Ramenez la viande 🍖" delay={4800} />
+          </div>
+          {/* Vibrooo encore */}
+          <div className="self-start max-w-[300px] px-[14px] md:px-[18px] py-[10px] md:py-[14px] rounded-[16px_16px_16px_4px] md:rounded-[20px_20px_20px_6px] bg-surface2 text-sm md:text-base">
+            <b className="text-pink">Vibrooo</b><br />
+            <TypeWriter text="Qui filme cette fois ? 😂" delay={6200} />
           </div>
         </div>
       </div>

@@ -11,12 +11,12 @@ export default function FeaturedVideo() {
   return (
     <section className="max-w-[1280px] mx-auto px-5 md:px-8 pt-10 md:pt-[100px] pb-4 md:pb-10">
       <FadeIn>
-      <div className="rounded-[28px] md:rounded-[36px] bg-hotpink text-dark p-6 md:p-[clamp(28px,5vw,64px)] flex flex-col md:flex-row flex-wrap gap-[18px] md:gap-12 items-center">
+      <div className="rounded-[28px] md:rounded-[36px] bg-hotpink text-dark p-7 pb-8 md:p-[clamp(28px,5vw,64px)] flex flex-col md:flex-row flex-wrap gap-6 md:gap-12 items-center">
         <div className="flex-[1_1_380px] min-w-0">
-          <p className="m-0 mb-4 font-bold tracking-[2px] uppercase text-xs md:text-sm">
+          <p className="m-0 mb-3 md:mb-4 font-bold tracking-[2px] uppercase text-xs md:text-sm">
             La vidéo culte · {event.name}
           </p>
-          <h2 className="m-0 font-heading font-black text-[26px] md:text-[clamp(36px,5vw,64px)] leading-none md:leading-[0.98] tracking-tight md:tracking-[-2px] uppercase">
+          <h2 className="m-0 font-heading font-black text-[28px] md:text-[clamp(36px,5vw,64px)] leading-[1.05] md:leading-[0.98] tracking-tight md:tracking-[-2px] uppercase">
             {video.title}
           </h2>
           {video.description && (
@@ -26,7 +26,7 @@ export default function FeaturedVideo() {
           )}
           <Link
             href={`/videos/${video.slug}`}
-            className="inline-flex items-center justify-center gap-[10px] h-[52px] md:h-auto md:px-7 md:py-[18px] px-6 rounded-full bg-dark text-[#F4F0FA] font-bold no-underline mt-4 md:mt-0 hover:opacity-85"
+            className="inline-flex items-center justify-center gap-[10px] h-[52px] md:h-auto md:px-7 md:py-[18px] px-6 rounded-full bg-dark text-[#F4F0FA] font-bold no-underline mt-6 md:mt-0 hover:opacity-85"
           >
             <PlayIcon size={14} />
             Regarder la vidéo
