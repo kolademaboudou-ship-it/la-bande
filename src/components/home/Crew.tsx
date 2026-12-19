@@ -53,8 +53,12 @@ function MemberCard({
         <span className="hidden md:inline">Photo de&nbsp;{member.name}</span>
       </div>
       <div className="px-1 pb-1 md:pb-[6px]">
-        <div className="font-heading font-bold text-base md:text-xl">{member.name}</div>
-        <div className="hidden md:block mt-[6px] text-muted text-[15px]">{member.role}</div>
+        <div className="font-heading font-bold text-base md:text-xl">
+          {member.name}
+          {"alias" in member && member.alias ? <span className="text-muted font-normal text-sm md:text-base"> aka {member.alias}</span> : null}
+        </div>
+        <div className="hidden md:block text-muted text-[13px] mt-[2px]">{member.fullName}</div>
+        <div className="hidden md:block mt-[4px] text-faint text-[14px]">{member.role}</div>
       </div>
     </Link>
   );

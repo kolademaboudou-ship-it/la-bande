@@ -1,6 +1,7 @@
 import { site } from "@/data/site";
 import { WhatsAppIcon } from "@/components/ui/Icons";
 import FadeIn from "@/components/ui/FadeIn";
+import TypeWriter from "@/components/ui/TypeWriter";
 
 export default function WhatsAppSection() {
   return (
@@ -29,15 +30,17 @@ export default function WhatsAppSection() {
         </div>
         <div className="flex-[0_1_380px] flex flex-col gap-3 w-full md:w-auto">
           <div className="self-start max-w-[300px] px-[14px] md:px-[18px] py-[10px] md:py-[14px] rounded-[16px_16px_16px_4px] md:rounded-[20px_20px_20px_6px] bg-surface2 text-sm md:text-base">
-            <b className="text-pink">Koladé</b>
-            <span className="md:hidden"> · On va aux Vodun Days ?</span>
-            <span className="hidden md:inline"><br />On va aux Vodun Days ou pas ?</span>
+            <b className="text-pink">Vibrooo</b>
+            <span className="md:hidden"> · <TypeWriter text="On va aux Vodun Days ?" delay={300} /></span>
+            <span className="hidden md:inline"><br /><TypeWriter text="On va aux Vodun Days ou pas ?" delay={300} /></span>
           </div>
           <div className="self-end max-w-[300px] px-[14px] md:px-[18px] py-[10px] md:py-[14px] rounded-[16px_16px_4px_16px] md:rounded-[20px_20px_6px_20px] bg-wagreen text-dark text-sm md:text-base font-medium">
-            Évidemment<span className="hidden md:inline">. Je ramène la caméra</span>
+            <TypeWriter text="Évidemment. Je ramène la caméra" delay={1800} />
           </div>
-          <div className="hidden md:block self-start max-w-[300px] px-[18px] py-[14px] rounded-[20px_20px_20px_6px] bg-surface2 text-base">
-            <b className="text-hl">Rossoul</b><br />Et ce week-end, c&apos;est chez qui ?
+          <div className="self-start max-w-[300px] px-[14px] md:px-[18px] py-[10px] md:py-[14px] rounded-[16px_16px_16px_4px] md:rounded-[20px_20px_20px_6px] bg-surface2 text-sm md:text-base">
+            <b className="text-hl">Junior</b>
+            <span className="md:hidden"> · <TypeWriter text="Ce week-end, c'est chez qui ?" delay={3200} /></span>
+            <span className="hidden md:inline"><br /><TypeWriter text="Et ce week-end, c'est chez qui ?" delay={3200} /></span>
           </div>
         </div>
       </div>

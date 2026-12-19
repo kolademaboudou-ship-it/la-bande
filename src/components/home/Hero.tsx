@@ -41,7 +41,7 @@ export default function Hero() {
 
       {/* Video count badge */}
       <div className="absolute top-[-50px] right-5 md:top-16 md:right-10 w-[88px] h-[88px] md:w-[150px] md:h-[150px] rounded-full bg-hotpink text-dark flex flex-col items-center justify-center text-center font-heading font-black text-[11px] md:text-[15px] leading-tight -rotate-[6deg] md:-rotate-6">
-        <span className="text-[28px] md:text-[44px] leading-none">{count}</span>
+        <span className="text-[28px] md:text-[44px] leading-none">{count > 99 ? "99+" : count}</span>
         <span>VIDÉOS</span>
         <span className="hidden md:block">SANS FILTRE</span>
       </div>
