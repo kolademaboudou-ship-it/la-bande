@@ -20,7 +20,7 @@ export default function FeaturedVideo() {
             {video.title}
           </h2>
           {video.description && (
-            <p className="hidden md:block mt-6 mb-8 text-lg leading-relaxed max-w-[460px]">
+            <p className="mt-4 md:mt-6 mb-0 md:mb-8 text-[15px] md:text-lg leading-relaxed max-w-[460px]">
               {video.description}
             </p>
           )}
