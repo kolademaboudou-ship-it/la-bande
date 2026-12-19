@@ -38,12 +38,12 @@ export default function WhatsAppSection() {
             Rejoindre le groupe WhatsApp
           </a>
         </div>
-        <div className="w-full md:w-auto md:flex-[0_1_320px] max-h-[280px] md:max-h-none overflow-y-auto hide-scrollbar">
-          <div className="flex flex-col gap-2 md:gap-2">
+        <div className="w-full md:w-[33.3%] max-h-[280px] md:max-h-none overflow-y-auto hide-scrollbar">
+          <div className="flex flex-col gap-2">
             {bubbles.map((b, i) => (
               <div
                 key={i}
-                className={`max-w-[80%] md:max-w-[260px] px-[14px] md:px-[14px] py-[10px] md:py-[10px] text-sm md:text-sm ${
+                className={`max-w-[85%] px-[14px] py-[10px] text-sm ${
                   b.side === "left"
                     ? "self-start rounded-[16px_16px_16px_4px] md:rounded-[20px_20px_20px_6px] bg-surface2"
                     : "self-end rounded-[16px_16px_4px_16px] md:rounded-[20px_20px_6px_20px] bg-wagreen text-dark font-medium"
