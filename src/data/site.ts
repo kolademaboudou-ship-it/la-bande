@@ -1,0 +1,11 @@
+export const site = {
+  name: "La Bande",
+  whatsapp: "https://chat.whatsapp.com/TON-LIEN-ICI",
+  tiktok: "https://www.tiktok.com/@ton-compte",
+  youtube: "https://www.youtube.com/@ton-compte",
+  nextMeetup: {
+    label: "Chill du week-end",
+    date: "2027-01-04",
+    time: "18h00",
+  } as { label: string; date: string; time: string } | null,
+} as const;

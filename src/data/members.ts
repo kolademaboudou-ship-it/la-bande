@@ -1,0 +1,52 @@
+export const members = [
+  {
+    slug: "kolade",
+    name: "Koladé",
+    fullName: "Koladé ABOUDOU",
+    alias: "Vibrooo",
+    role: "L'énergie de la bande",
+    color: "#C6FF3D",
+    photo: "/membres/kolade.jpg",
+    bio: "Koladé, alias Vibrooo, c'est celui qui met l'ambiance. Il débarque et l'énergie monte d'un cran. Que ce soit sur la piste ou derrière la caméra, il vibre et il fait vibrer tout le monde autour de lui.",
+  },
+  {
+    slug: "stephane",
+    name: "Stéphane",
+    fullName: "Stéphane AKANNI",
+    role: "Le stratège discret",
+    color: "#FF4FA3",
+    photo: "/membres/stephane.jpg",
+    bio: "Stéphane est celui qui organise sans en avoir l'air. Pendant que les autres dansent, il a déjà réservé le spot du lendemain. Calme en surface, indispensable en coulisses.",
+  },
+  {
+    slug: "rossoul",
+    name: "Rossoul",
+    fullName: "Rossoul BOUKARY",
+    alias: "Junior",
+    role: "Le showman",
+    color: "#4FD8FF",
+    photo: "/membres/rossoul.jpg",
+    bio: "Rossoul, alias Junior, est le showman du groupe. Il transforme n'importe quel moment en spectacle. Ses entrées sont toujours remarquées, ses sorties jamais discrètes.",
+  },
+  {
+    slug: "frederic",
+    name: "Frédéric",
+    fullName: "Frédéric HOUNMINTIN",
+    role: "L'œil de la bande",
+    color: "#FFB23F",
+    photo: "/membres/frederic.jpg",
+    bio: "Frédéric, c'est la mémoire visuelle du groupe. Toujours son téléphone en main, il capture les moments que tout le monde oublie. Grâce à lui, on a des preuves de tout.",
+  },
+  {
+    slug: "halil",
+    name: "Halil",
+    fullName: "Halil BANGBOLA",
+    alias: "Papa",
+    role: "Le sage imprévisible",
+    color: "#B78CFF",
+    photo: "/membres/halil.jpg",
+    bio: "Halil, alias Papa, est le plus posé du groupe… jusqu'à ce qu'il ne le soit plus. Il passe du calme absolu au moment le plus inattendu de la soirée en un clin d'œil.",
+  },
+] as const;
+
+export type MemberSlug = (typeof members)[number]["slug"];

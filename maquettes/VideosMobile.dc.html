@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La Bande — vidéos mobile</title>
+<script src="./mini-dc.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.th{--bg:#0E0B14;--surface:#1A1424;--surface2:#2A2236;--line:#3A3047;--text:#F4F0FA;--muted:#C9C1D6;--faint:#A79DB6;--hl:#C6FF3D;--pink:#FF4FA3;--wa:#25D366;--shadow:rgba(0,0,0,.45);background:var(--bg);color:var(--text)}
+.th.light{--bg:#F7F4EF;--surface:#FFFFFF;--surface2:#EEE8F4;--line:#D6CDE0;--text:#17121F;--muted:#463E52;--faint:#625A70;--hl:#3D6600;--pink:#C2186E;--wa:#0F7A40;--shadow:rgba(23,18,31,.16)}
+.th a:hover{opacity:.85}
+@keyframes defile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker{animation:defile 28s linear infinite}
+.card{transition:transform .25s}.card:hover{transform:translateY(-6px) rotate(-1deg)}
+.rail{scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+input::placeholder{color:var(--faint)}
+@media (prefers-reduced-motion: reduce){.ticker{animation:none}.card:hover{transform:none}}
+</style>
+</helmet>
+<div class="th {{themeClass}}" style="width: 390px; min-height: 844px; font-family: Inter, system-ui, sans-serif; overflow: hidden; position: relative; padding-bottom: 100px; box-sizing: border-box"><header style="padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<a href="Mobile.dc.html" aria-label="Retour à l'accueil" style="width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--line); box-sizing: border-box; color: var(--text); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></a>
+<div style="display: flex; gap: 8px"><button onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" style="flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--line); background: transparent; color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer">
+<sc-if value="{{isDark}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+<sc-if value="{{isLight}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if>
+</button></div>
+</header>
+<section style="padding: 12px 20px 16px">
+<p style="margin: 0 0 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 12px; color: var(--pink)">{{eyebrow}}</p>
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 900; font-size: 38px; line-height: 0.98; letter-spacing: -1.5px; text-transform: uppercase">{{heading}}</h1>
+<label style="margin-top: 24px; display: flex; align-items: center; gap: 10px; padding: 0 18px; height: 52px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<input aria-label="Chercher une vidéo" value="{{q}}" onInput="{{onQ}}" placeholder="Chercher…" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--text); font: 500 16px Inter, sans-serif">
+</label>
+</section>
+
+<div class="rail" style="display: flex; gap: 8px; overflow-x: auto; padding: 4px 20px 16px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="8">
+<button onClick="{{c.pick}}" style="flex: 0 0 auto; min-height: 44px; padding: 0 16px; border-radius: 999px; font: 600 14px Inter, sans-serif; cursor: pointer; white-space: nowrap; background: {{c.bg}}; color: {{c.fg}}; border: 2px solid {{c.line}}">{{c.label}}</button>
+</sc-for>
+</div>
+
+<div style="padding: 0 20px 16px; color: var(--muted); font-size: 14px; font-weight: 600">{{countLabel}}</div>
+
+<section style="padding: 0 20px">
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 48px 20px; text-align: center; border-radius: 24px; border: 2px dashed var(--line)">
+<div style="font-family: Unbounded, sans-serif; font-weight: 900; font-size: 22px">Rien trouvé.</div>
+<button onClick="{{reset}}" style="margin-top: 16px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0; background: #C6FF3D; color: #0E0B14; font: 700 15px Inter, sans-serif; cursor: pointer">Tout réafficher</button>
+</div>
+</sc-if>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px">
+<sc-for list="{{shown}}" as="v" hint-placeholder-count="12">
+<a href="VideoMobile.dc.html" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: var(--text)">
+<div style="position: relative; aspect-ratio: 9 / 14; border-radius: 18px; background: {{v.bg}}; overflow: hidden; display: flex; align-items: center; justify-content: center">
+<span style="position: absolute; top: 10px; left: 10px; padding: 4px 9px; border-radius: 999px; background: #0E0B14; color: #F4F0FA; font-size: 11px; font-weight: 700">{{v.source}}</span>
+<span style="position: absolute; top: 10px; right: 10px; padding: 4px 8px; border-radius: 999px; background: rgba(14,11,20,.78); color: #F4F0FA; font-size: 11px; font-weight: 600">{{v.dur}}</span>
+<span style="width: 52px; height: 52px; border-radius: 50%; background: #0E0B14; color: {{v.bg}}; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></span>
+<span style="position: absolute; left: 10px; right: 10px; bottom: 10px; font-family: Unbounded, sans-serif; font-weight: 900; font-size: 13px; line-height: 1.1; color: #0E0B14; text-transform: uppercase">{{v.ev}}</span>
+</div>
+<div>
+<div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--pink)">{{v.date}}</div>
+<div style="margin-top: 4px; font-weight: 700; font-size: 15px; line-height: 1.3">{{v.title}}</div>
+</div>
+</a>
+</sc-for>
+</div>
+</section>
+<div style="position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px 20px; z-index: 10">
+<a href="https://chat.whatsapp.com/TON-LIEN-ICI" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 56px; border-radius: 999px; background: #25D366; color: #0E0B14; font-weight: 800; font-size: 17px; text-decoration: none; box-shadow: 0 8px 24px var(--shadow)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"></path></svg>Rejoindre le groupe WhatsApp</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["auto","sombre","clair"],"default":"auto"},"$preview":{"width":390,"height":2720}}'>
+const DEFAULT_THEME = 'auto';
+
+const EVENTS = [
+  { id: 'vodun-days', name: 'Vodun Days', kind: 'Événement', bg: '#FFB23F' },
+  { id: 'weloveya', name: 'Weloveya', kind: 'Événement', bg: '#B78CFF' },
+  { id: 'chill-and-groove', name: 'Chill & Groove', kind: 'Événement', bg: '#4FD8FF' },
+  { id: 'eat-and-drink', name: 'Eat & Drink', kind: 'Événement', bg: '#F5E663' },
+  { id: 'cotonou-barbecue', name: 'Cotonou Barbecue', kind: 'Événement', bg: '#FF6B5A' },
+  { id: 'chill-du-week-end', name: 'Chill du week-end', kind: 'Entre nous', bg: '#C6FF3D' },
+  { id: 'moments-detente', name: 'Moments détente', kind: 'Entre nous', bg: '#7CF2B0' }
+];
+const BANDE = ['Koffi', 'Aïcha', 'Romaric', 'Sèna', 'Jojo'];
+const TINTS = { Koffi: '#C6FF3D', 'Aïcha': '#FF4FA3', Romaric: '#4FD8FF', 'Sèna': '#FFB23F', Jojo: '#B78CFF' };
+const VIDEOS = [
+  ['chill-du-week-end', 'Il jure qu\u2019il maîtrise le pas. Il ne le maîtrise pas.', 'TikTok', '0:42', ['Koffi', 'Sèna'], '14 déc.'],
+  ['vodun-days', 'On a dansé jusqu\u2019au lever du soleil', 'YouTube', '8:12', BANDE, '7 déc.'],
+  ['moments-detente', 'Débat chez Romaric : le riz, plat ou accompagnement ?', 'YouTube', '12:30', ['Koffi', 'Aïcha', 'Romaric'], '30 nov.'],
+  ['cotonou-barbecue', 'Le grill a pris feu (pas le poulet)', 'TikTok', '0:31', ['Jojo'], '23 nov.'],
+  ['chill-and-groove', 'La battle de danse qu\u2019on n\u2019a pas gagnée', 'TikTok', '1:10', ['Sèna', 'Jojo'], '16 nov.'],
+  ['weloveya', 'Arrivés en retard, repartis les derniers', 'YouTube', '6:45', ['Aïcha', 'Koffi'], '9 nov.'],
+  ['chill-du-week-end', 'Karaoké : la note qui a fait fuir les voisins', 'TikTok', '0:58', ['Aïcha'], '2 nov.'],
+  ['moments-detente', 'Le jour où personne n\u2019a retrouvé les clés', 'YouTube', '9:47', BANDE, '26 oct.'],
+  ['eat-and-drink', 'On a goûté à tout. Vraiment à tout.', 'TikTok', '0:24', ['Koffi'], '19 oct.'],
+  ['cotonou-barbecue', 'Concours : qui mange le plus piquant ?', 'TikTok', '1:32', ['Romaric', 'Jojo'], '12 oct.'],
+  ['chill-and-groove', 'Le DJ nous a passé le micro. Erreur.', 'TikTok', '0:47', ['Aïcha', 'Jojo'], '5 oct.'],
+  ['eat-and-drink', 'Conseils amoureux d\u2019un célibataire de 10 ans', 'YouTube', '4:02', ['Romaric', 'Koffi'], '28 sept.']
+];
+const EV = Object.fromEntries(EVENTS.map(e => [e.id, e]));
+const toCard = v => ({ evId: v[0], ev: EV[v[0]].name, kind: EV[v[0]].kind, bg: EV[v[0]].bg, title: v[1], source: v[2], dur: v[3], people: v[4], with: v[4].length > 4 ? 'toute la bande' : v[4].join(', '), date: v[5] });
+const ALL = VIDEOS.map(toCard);
+
+class Component extends DCLogic {
+
+  initTheme(extra) {
+    let sys = true;
+    try { sys = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+    this.state = Object.assign({ mode: null, sysDark: sys }, extra || {});
+  }
+  componentDidMount() {
+    try {
+      this.mq = window.matchMedia('(prefers-color-scheme: dark)');
+      this.onMq = e => this.setState({ sysDark: e.matches });
+      this.mq.addEventListener('change', this.onMq);
+    } catch (e) {}
+  }
+  componentWillUnmount() { try { this.mq.removeEventListener('change', this.onMq); } catch (e) {} }
+  theme() {
+    const pref = this.state.mode || this.props.theme || DEFAULT_THEME;
+    const dark = pref === 'auto' ? this.state.sysDark : pref === 'sombre';
+    return {
+      isDark: dark, isLight: !dark, themeClass: dark ? '' : 'light',
+      themeLabel: dark ? 'Passer en mode clair' : 'Passer en mode sombre',
+      toggleTheme: () => this.setState({ mode: dark ? 'clair' : 'sombre' })
+    };
+  }
+
+
+  constructor(p) { super(p); this.initTheme({ ev: null, who: null, q: '' }); }
+  filters() {
+    const { ev, who, q } = this.state;
+    const qq = q.trim().toLowerCase();
+    const mk = (e) => {
+      const on = ev === e.id;
+      return { label: e.name, bg: on ? e.bg : 'transparent', fg: on ? '#0E0B14' : 'var(--text)', line: on ? e.bg : 'var(--line)', pick: () => this.setState({ ev: on ? null : e.id }) };
+    };
+    const all = { label: 'Tout', bg: ev ? 'transparent' : '#C6FF3D', fg: ev ? 'var(--text)' : '#0E0B14', line: ev ? 'var(--line)' : '#C6FF3D', pick: () => this.setState({ ev: null }) };
+    const evChips = [all].concat(EVENTS.filter(e => e.kind === 'Événement').map(mk));
+    const usChips = EVENTS.filter(e => e.kind !== 'Événement').map(mk);
+    const people = BANDE.map(n => { const on = who === n; return { name: n, tint: TINTS[n], bg: on ? 'var(--text)' : 'transparent', fg: on ? 'var(--bg)' : 'var(--text)', line: on ? 'var(--text)' : 'var(--line)', pick: () => this.setState({ who: on ? null : n }) }; });
+    const shown = ALL.filter(v => (!ev || v.evId === ev) && (!who || v.people.includes(who)) && (!qq || (v.title + ' ' + v.ev + ' ' + v.people.join(' ')).toLowerCase().includes(qq)));
+    const cur = ev ? EV[ev] : null;
+    return {
+      evChips, usChips, chips: evChips.concat(usChips), people, shown, q,
+      empty: shown.length === 0,
+      heading: cur ? cur.name : 'Toutes les vidéos',
+      eyebrow: cur ? cur.kind : 'Les archives complètes',
+      countLabel: shown.length + (shown.length > 1 ? ' vidéos' : ' vidéo'),
+      onQ: (e) => this.setState({ q: e.target.value }),
+      reset: () => this.setState({ ev: null, who: null, q: '' })
+    };
+  }
+  renderVals() { return Object.assign(this.theme(), this.filters()); }
+}
+</script>
+</body>
+</html>

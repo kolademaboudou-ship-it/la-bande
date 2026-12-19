@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La Bande — accueil</title>
+<script src="./mini-dc.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.th{--bg:#0E0B14;--surface:#1A1424;--surface2:#2A2236;--line:#3A3047;--text:#F4F0FA;--muted:#C9C1D6;--faint:#A79DB6;--hl:#C6FF3D;--pink:#FF4FA3;--wa:#25D366;--shadow:rgba(0,0,0,.45);background:var(--bg);color:var(--text)}
+.th.light{--bg:#F7F4EF;--surface:#FFFFFF;--surface2:#EEE8F4;--line:#D6CDE0;--text:#17121F;--muted:#463E52;--faint:#625A70;--hl:#3D6600;--pink:#C2186E;--wa:#0F7A40;--shadow:rgba(23,18,31,.16)}
+.th a:hover{opacity:.85}
+@keyframes defile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker{animation:defile 28s linear infinite}
+.card{transition:transform .25s}.card:hover{transform:translateY(-6px) rotate(-1deg)}
+.rail{scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+input::placeholder{color:var(--faint)}
+@media (prefers-reduced-motion: reduce){.ticker{animation:none}.card:hover{transform:none}}
+</style>
+</helmet>
+<div class="th {{themeClass}}" style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; overflow: hidden; position: relative"><header style="max-width: 1280px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+<a href="Main.dc.html" style="font-family: Unbounded, sans-serif; font-weight: 900; font-size: 22px; color: var(--text); text-decoration: none; letter-spacing: -0.5px">LA BANDE<span style="color: var(--hl)">.</span></a>
+<nav style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<a href="Main.dc.html#evenements" style="padding: 12px 18px; border-radius: 999px; color: var(--text); text-decoration: none; font-weight: 600">Les événements</a>
+<a href="Videos.dc.html" style="padding: 12px 18px; border-radius: 999px; color: var(--text); text-decoration: none; font-weight: 600">Les vidéos</a>
+<button onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" style="flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--line); background: transparent; color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer">
+<sc-if value="{{isDark}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+<sc-if value="{{isLight}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if>
+</button>
+<a href="https://chat.whatsapp.com/TON-LIEN-ICI" style="display: inline-flex; gap: 8px; align-items: center; padding: 12px 18px; border-radius: 999px; background: #25D366; color: #0E0B14; text-decoration: none; font-weight: 700"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"></path></svg>Rejoindre le groupe</a>
+</nav>
+</header>
+<section style="max-width: 1280px; margin: 0 auto; padding: 72px 32px 96px; position: relative">
+<p style="margin: 0 0 16px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; font-size: 14px; color: var(--pink)">Archives officielles du n'importe quoi</p>
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 900; font-size: clamp(56px, 10vw, 148px); line-height: 0.92; letter-spacing: -4px; text-transform: uppercase">On chill.<br>On danse.<br><span style="color: var(--hl)">On filme tout.</span></h1>
+<div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-end; justify-content: space-between; margin-top: 48px">
+<p style="margin: 0; max-width: 540px; font-size: 20px; line-height: 1.55; color: var(--muted)">Vodun Days, Weloveya, Chill &amp; Groove, Eat &amp; Drink, Cotonou Barbecue, nos chills du week-end et nos moments détente : on filme tout, on regrette un peu.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<a href="Videos.dc.html" style="display: inline-flex; align-items: center; gap: 10px; padding: 18px 28px; border-radius: 999px; background: #C6FF3D; color: #0E0B14; font-weight: 700; font-size: 17px; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>Voir les dégâts</a>
+<a href="#evenements" style="display: inline-flex; align-items: center; gap: 10px; padding: 16px 26px; border-radius: 999px; border: 2px solid var(--line); color: var(--text); font-weight: 600; font-size: 17px; text-decoration: none">Par événement</a>
+</div>
+</div>
+<div style="position: absolute; top: 64px; right: 40px; width: 150px; height: 150px; border-radius: 50%; background: #FF4FA3; color: #0E0B14; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: Unbounded, sans-serif; font-weight: 900; font-size: 15px; line-height: 1.15; transform: rotate(-6deg)"><span style="font-size: 44px; line-height: 1">{{count}}</span><span>VIDÉOS</span><span>SANS FILTRE</span></div>
+</section>
+
+<div style="background: #C6FF3D; color: #0E0B14; padding: 18px 0; transform: rotate(-1.5deg); margin: 0 -40px">
+<div class="ticker" style="display: flex; gap: 48px; width: max-content; font-family: Unbounded, sans-serif; font-weight: 900; font-size: 28px; text-transform: uppercase; white-space: nowrap">
+<sc-for list="{{tickerItems}}" as="t" hint-placeholder-count="12"><span>{{t}} ✶</span></sc-for>
+</div>
+</div>
+
+<section id="evenements" style="max-width: 1280px; margin: 0 auto; padding: 120px 32px 40px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 48px">
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 900; font-size: clamp(40px, 6vw, 72px); letter-spacing: -2px; text-transform: uppercase">Les événements</h2>
+<p style="margin: 0; max-width: 400px; color: var(--muted); font-size: 17px; line-height: 1.5">Les grosses soirées du Bénin et nos moments entre nous. Choisis où tu veux regarder.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px">
+<sc-for list="{{events}}" as="e" hint-placeholder-count="6">
+<a href="Videos.dc.html" class="card" style="min-height: 210px; box-sizing: border-box; padding: 28px; border-radius: 28px; background: {{e.bg}}; color: #0E0B14; text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; gap: 24px">
+<span style="align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: #0E0B14; color: #F4F0FA; font-size: 13px; font-weight: 700">{{e.kind}}</span>
+<div>
+<div style="font-family: Unbounded, sans-serif; font-weight: 900; font-size: 32px; line-height: 1; text-transform: uppercase; letter-spacing: -1px">{{e.name}}</div>
+<div style="margin-top: 12px; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px">{{e.countLabel}}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></div>
+</div>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section style="max-width: 1280px; margin: 0 auto; padding: 100px 32px 40px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 40px">
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 900; font-size: clamp(40px, 6vw, 72px); letter-spacing: -2px; text-transform: uppercase">Les dernières</h2>
+<a href="Videos.dc.html" style="display: inline-flex; align-items: center; gap: 10px; padding: 16px 26px; border-radius: 999px; border: 2px solid var(--line); color: var(--text); font-weight: 600; font-size: 17px; text-decoration: none">Voir toutes les vidéos<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px">
+<sc-for list="{{latest}}" as="v" hint-placeholder-count="4">
+<a href="Video.dc.html" class="card" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: var(--text)">
+<div style="position: relative; aspect-ratio: 4 / 5; border-radius: 22px; background: {{v.bg}}; overflow: hidden; display: flex; align-items: center; justify-content: center">
+<span style="position: absolute; top: 14px; left: 14px; padding: 6px 12px; border-radius: 999px; background: #0E0B14; color: #F4F0FA; font-size: 13px; font-weight: 700">{{v.source}}</span>
+<span style="position: absolute; top: 14px; right: 14px; padding: 6px 10px; border-radius: 999px; background: rgba(14,11,20,.78); color: #F4F0FA; font-size: 13px; font-weight: 600">{{v.dur}}</span>
+<span style="width: 72px; height: 72px; border-radius: 50%; background: #0E0B14; color: {{v.bg}}; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></span>
+<span style="position: absolute; left: 16px; right: 16px; bottom: 14px; font-family: Unbounded, sans-serif; font-weight: 900; font-size: 22px; line-height: 1.05; color: #0E0B14; text-transform: uppercase">{{v.ev}}</span>
+</div>
+<div style="padding: 0 4px">
+<div style="font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--pink)">{{v.kind}} · {{v.date}}</div>
+<div style="margin-top: 6px; font-weight: 700; font-size: 18px; line-height: 1.3">{{v.title}}</div>
+<div style="margin-top: 6px; color: var(--faint); font-size: 14px">Avec {{v.with}}</div>
+</div>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section style="max-width: 1280px; margin: 0 auto; padding: 100px 32px 40px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 40px">
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 900; font-size: clamp(40px, 6vw, 72px); letter-spacing: -2px; text-transform: uppercase">La bande</h2>
+<p style="margin: 0; max-width: 380px; color: var(--muted); font-size: 17px; line-height: 1.5">Aucun d'entre nous n'est responsable. Clique sur quelqu'un pour voir ses vidéos.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px">
+<sc-for list="{{team}}" as="m" hint-placeholder-count="5">
+<a href="Videos.dc.html" class="card" style="display: flex; flex-direction: column; gap: 14px; padding: 14px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); color: var(--text); text-decoration: none">
+<div style="width: 100%; aspect-ratio: 1 / 1; border-radius: 16px; background: {{m.tint}}; display: flex; align-items: flex-end; padding: 14px; box-sizing: border-box; font-size: 13px; font-weight: 600; color: #0E0B14">Photo de&nbsp;<span>{{m.name}}</span></div>
+<div style="padding: 0 4px 6px">
+<div style="font-family: Unbounded, sans-serif; font-weight: 700; font-size: 20px">{{m.name}}</div>
+<div style="margin-top: 6px; color: var(--muted); font-size: 15px">{{m.role}}</div>
+</div>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section style="max-width: 1280px; margin: 0 auto; padding: 100px 32px 40px">
+<div style="border-radius: 36px; background: #FF4FA3; color: #0E0B14; padding: clamp(28px, 5vw, 64px); display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 1 1 380px; min-width: 0">
+<p style="margin: 0 0 16px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; font-size: 14px">La vidéo culte · Moments détente</p>
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 900; font-size: clamp(36px, 5vw, 64px); line-height: 0.98; letter-spacing: -2px; text-transform: uppercase">Le jour où personne n'a retrouvé les clés</h2>
+<p style="margin: 24px 0 32px; font-size: 18px; line-height: 1.55; max-width: 460px">Quatre heures de recherche, trois théories du complot et une fin que personne n'avait vue venir.</p>
+<a href="Video.dc.html" style="display: inline-flex; align-items: center; gap: 10px; padding: 18px 28px; border-radius: 999px; background: #0E0B14; color: #F4F0FA; font-weight: 700; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>Regarder la vidéo</a>
+</div>
+<a href="Video.dc.html" aria-label="Regarder la vidéo culte" style="flex: 0 1 300px; aspect-ratio: 9 / 16; max-height: 520px; border-radius: 28px; background: #0E0B14; display: flex; align-items: center; justify-content: center">
+<span style="width: 84px; height: 84px; border-radius: 50%; background: #C6FF3D; color: #0E0B14; display: flex; align-items: center; justify-content: center"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></span>
+</a>
+</div>
+</section>
+
+<section style="max-width: 1280px; margin: 0 auto; padding: 60px 32px 120px">
+<div style="border-radius: 36px; background: var(--surface); border: 2px solid var(--line); padding: clamp(28px, 5vw, 64px); display: flex; flex-wrap: wrap; gap: 48px; align-items: center; justify-content: space-between">
+<div style="flex: 1 1 420px; min-width: 0">
+<p style="margin: 0 0 16px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; font-size: 14px; color: var(--wa)">Le groupe WhatsApp</p>
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 900; font-size: clamp(36px, 5vw, 64px); line-height: 0.98; letter-spacing: -2px; text-transform: uppercase">Tu veux chiller avec nous ?</h2>
+<p style="margin: 24px 0 32px; font-size: 18px; line-height: 1.55; max-width: 480px; color: var(--muted)">On s'organise pour le prochain événement, on prévoit le week-end et on poste les vidéos avant tout le monde.</p>
+<a href="https://chat.whatsapp.com/TON-LIEN-ICI" style="display: inline-flex; align-items: center; gap: 12px; padding: 20px 32px; border-radius: 999px; background: #25D366; color: #0E0B14; font-weight: 800; font-size: 18px; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"></path></svg>Rejoindre le groupe WhatsApp</a>
+</div>
+<div style="flex: 0 1 380px; display: flex; flex-direction: column; gap: 12px">
+<div style="align-self: flex-start; max-width: 300px; padding: 14px 18px; border-radius: 20px 20px 20px 6px; background: var(--surface2); font-size: 16px"><b style="color: var(--pink)">Koffi</b><br>On va aux Vodun Days ou pas ?</div>
+<div style="align-self: flex-end; max-width: 300px; padding: 14px 18px; border-radius: 20px 20px 6px 20px; background: #25D366; color: #0E0B14; font-size: 16px; font-weight: 500">Évidemment. Je ramène la caméra</div>
+<div style="align-self: flex-start; max-width: 300px; padding: 14px 18px; border-radius: 20px 20px 20px 6px; background: var(--surface2); font-size: 16px"><b style="color: var(--hl)">Romaric</b><br>Et ce week-end, c'est chez qui ?</div>
+</div>
+</div>
+</section>
+
+<footer style="border-top: 1px solid var(--line); padding: 40px 32px 56px">
+<div style="max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center">
+<div style="font-family: Unbounded, sans-serif; font-weight: 900; font-size: 40px; text-transform: uppercase; letter-spacing: -1px">À la prochaine<span style="color: var(--hl)">.</span></div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<a href="https://www.tiktok.com/" style="padding: 14px 22px; border-radius: 999px; border: 2px solid var(--line); color: var(--text); text-decoration: none; font-weight: 600">TikTok</a>
+<a href="https://www.youtube.com/" style="padding: 14px 22px; border-radius: 999px; border: 2px solid var(--line); color: var(--text); text-decoration: none; font-weight: 600">YouTube</a>
+<a href="https://chat.whatsapp.com/TON-LIEN-ICI" style="padding: 14px 22px; border-radius: 999px; border: 2px solid var(--wa); color: var(--wa); text-decoration: none; font-weight: 700">WhatsApp</a>
+</div>
+</div>
+</footer>
+<a href="https://chat.whatsapp.com/TON-LIEN-ICI" aria-label="Rejoindre le groupe WhatsApp" style="position: fixed; right: 28px; bottom: 28px; width: 64px; height: 64px; border-radius: 50%; background: #25D366; color: #0E0B14; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px var(--shadow); z-index: 10"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.5A8.4 8.4 0 1 1 21 11.5z"></path></svg></a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["auto","sombre","clair"],"default":"auto"},"$preview":{"width":1440,"height":4940}}'>
+const DEFAULT_THEME = 'auto';
+
+const EVENTS = [
+  { id: 'vodun-days', name: 'Vodun Days', kind: 'Événement', bg: '#FFB23F' },
+  { id: 'weloveya', name: 'Weloveya', kind: 'Événement', bg: '#B78CFF' },
+  { id: 'chill-and-groove', name: 'Chill & Groove', kind: 'Événement', bg: '#4FD8FF' },
+  { id: 'eat-and-drink', name: 'Eat & Drink', kind: 'Événement', bg: '#F5E663' },
+  { id: 'cotonou-barbecue', name: 'Cotonou Barbecue', kind: 'Événement', bg: '#FF6B5A' },
+  { id: 'chill-du-week-end', name: 'Chill du week-end', kind: 'Entre nous', bg: '#C6FF3D' },
+  { id: 'moments-detente', name: 'Moments détente', kind: 'Entre nous', bg: '#7CF2B0' }
+];
+const BANDE = ['Koffi', 'Aïcha', 'Romaric', 'Sèna', 'Jojo'];
+const TINTS = { Koffi: '#C6FF3D', 'Aïcha': '#FF4FA3', Romaric: '#4FD8FF', 'Sèna': '#FFB23F', Jojo: '#B78CFF' };
+const VIDEOS = [
+  ['chill-du-week-end', 'Il jure qu\u2019il maîtrise le pas. Il ne le maîtrise pas.', 'TikTok', '0:42', ['Koffi', 'Sèna'], '14 déc.'],
+  ['vodun-days', 'On a dansé jusqu\u2019au lever du soleil', 'YouTube', '8:12', BANDE, '7 déc.'],
+  ['moments-detente', 'Débat chez Romaric : le riz, plat ou accompagnement ?', 'YouTube', '12:30', ['Koffi', 'Aïcha', 'Romaric'], '30 nov.'],
+  ['cotonou-barbecue', 'Le grill a pris feu (pas le poulet)', 'TikTok', '0:31', ['Jojo'], '23 nov.'],
+  ['chill-and-groove', 'La battle de danse qu\u2019on n\u2019a pas gagnée', 'TikTok', '1:10', ['Sèna', 'Jojo'], '16 nov.'],
+  ['weloveya', 'Arrivés en retard, repartis les derniers', 'YouTube', '6:45', ['Aïcha', 'Koffi'], '9 nov.'],
+  ['chill-du-week-end', 'Karaoké : la note qui a fait fuir les voisins', 'TikTok', '0:58', ['Aïcha'], '2 nov.'],
+  ['moments-detente', 'Le jour où personne n\u2019a retrouvé les clés', 'YouTube', '9:47', BANDE, '26 oct.'],
+  ['eat-and-drink', 'On a goûté à tout. Vraiment à tout.', 'TikTok', '0:24', ['Koffi'], '19 oct.'],
+  ['cotonou-barbecue', 'Concours : qui mange le plus piquant ?', 'TikTok', '1:32', ['Romaric', 'Jojo'], '12 oct.'],
+  ['chill-and-groove', 'Le DJ nous a passé le micro. Erreur.', 'TikTok', '0:47', ['Aïcha', 'Jojo'], '5 oct.'],
+  ['eat-and-drink', 'Conseils amoureux d\u2019un célibataire de 10 ans', 'YouTube', '4:02', ['Romaric', 'Koffi'], '28 sept.']
+];
+const EV = Object.fromEntries(EVENTS.map(e => [e.id, e]));
+const toCard = v => ({ evId: v[0], ev: EV[v[0]].name, kind: EV[v[0]].kind, bg: EV[v[0]].bg, title: v[1], source: v[2], dur: v[3], people: v[4], with: v[4].length > 4 ? 'toute la bande' : v[4].join(', '), date: v[5] });
+const ALL = VIDEOS.map(toCard);
+
+class Component extends DCLogic {
+
+  initTheme(extra) {
+    let sys = true;
+    try { sys = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+    this.state = Object.assign({ mode: null, sysDark: sys }, extra || {});
+  }
+  componentDidMount() {
+    try {
+      this.mq = window.matchMedia('(prefers-color-scheme: dark)');
+      this.onMq = e => this.setState({ sysDark: e.matches });
+      this.mq.addEventListener('change', this.onMq);
+    } catch (e) {}
+  }
+  componentWillUnmount() { try { this.mq.removeEventListener('change', this.onMq); } catch (e) {} }
+  theme() {
+    const pref = this.state.mode || this.props.theme || DEFAULT_THEME;
+    const dark = pref === 'auto' ? this.state.sysDark : pref === 'sombre';
+    return {
+      isDark: dark, isLight: !dark, themeClass: dark ? '' : 'light',
+      themeLabel: dark ? 'Passer en mode clair' : 'Passer en mode sombre',
+      toggleTheme: () => this.setState({ mode: dark ? 'clair' : 'sombre' })
+    };
+  }
+
+
+  constructor(p) { super(p); this.initTheme(); }
+  renderVals() {
+    const roles = ['Danseur auto-proclamé', 'Voix (trop) puissante', 'Philosophe de minuit', 'Toujours en train de filmer', 'Champion des dérapages'];
+    const words = EVENTS.map(e => e.name);
+    return Object.assign(this.theme(), {
+      count: ALL.length,
+      events: EVENTS.map(e => { const n = ALL.filter(v => v.evId === e.id).length; return Object.assign({}, e, { countLabel: n + (n > 1 ? ' vidéos' : ' vidéo') }); }),
+      latest: ALL.slice(0, 4),
+      team: BANDE.map((name, i) => ({ name, role: roles[i], tint: TINTS[name] })),
+      tickerItems: words.concat(words)
+    });
+  }
+}
+</script>
+</body>
+</html>
