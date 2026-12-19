@@ -6,7 +6,7 @@ import MobileMenu from "./MobileMenu";
 
 export default function Header() {
   return (
-    <header className="max-w-[1280px] mx-auto px-5 md:px-8 py-4 md:py-6 flex items-center justify-between gap-4">
+    <header className="relative max-w-[1280px] mx-auto px-5 md:px-8 py-4 md:py-6 flex items-center justify-between gap-4">
       <Link
         href="/"
         className="font-heading font-black text-[19px] md:text-[22px] text-text no-underline tracking-tight"
