@@ -4,6 +4,12 @@ Le site vidéo de la bande. On y retrouve nos vidéos classées par événement,
 
 ## Lancer le site en local
 
+Sous Windows, double-clique sur `demarrer.cmd` dans le dossier parent `LA bande` (ou lance `.\demarrer.ps1`). Le script installe les dépendances si besoin, démarre le serveur et ouvre le navigateur. Avec `.\demarrer.ps1 -Build`, il fait le build de production et lance le site comme en ligne.
+
+Pour que la page « Publier » fonctionne en local, copie `.env.example` en `.env.local` et remplis les valeurs (voir « Mise en place » plus bas). Sans ce fichier, le site s'affiche quand même, avec seulement les vidéos écrites dans le code.
+
+À la main :
+
 ```bash
 npm install
 npm run dev
@@ -11,7 +17,20 @@ npm run dev
 
 Le site tourne sur [http://localhost:3000](http://localhost:3000).
 
-## Ajouter une vidéo par lien
+## Publier une vidéo depuis le site
+
+1. Va sur la page **Publier** (en haut du site).
+2. Tape le **code de la bande** (il est dans le groupe WhatsApp ; le site s'en souvient ensuite sur ton téléphone).
+3. Envoie un fichier vidéo (MP4, MOV ou WebM, 200 Mo maximum) **ou** colle un lien TikTok/YouTube complet.
+4. Remplis le titre, l'événement, la date et les personnes, puis **Publier la vidéo**.
+
+La vidéo apparaît tout de suite sur le site. La miniature et la durée sont calculées automatiquement à partir du fichier.
+
+Tout est stocké dans Cloudflare R2 (bucket `la-bande-media`) : les fichiers dans `videos/` et `miniatures/`, et la liste des vidéos publiées dans `donnees/videos.json`.
+
+Pour retirer une vidéo publiée : dans Cloudflare, télécharge `donnees/videos.json`, supprime le bloc de la vidéo, puis renvoie le fichier au même endroit (et supprime son fichier dans `videos/` si besoin). Le site se met à jour dans l'heure.
+
+## Ajouter une vidéo par lien (dans le code)
 
 1. Ouvre le fichier de l'événement dans `src/data/videos/` (par exemple `vodun-days.ts`).
 2. Ajoute un objet avec le **lien TikTok ou YouTube complet** :
@@ -32,16 +51,18 @@ Le site tourne sur [http://localhost:3000](http://localhost:3000).
 
 > **Attention** : utilise toujours le lien complet TikTok (`tiktok.com/@.../video/ID`), pas un lien court (`vm.tiktok.com`).
 
-## Ajouter une vidéo en fichier
+## Ajouter une vidéo en fichier (dans le code)
 
-1. Compresse la vidéo (GitHub refuse les fichiers de plus de 100 Mo, et chaque lecture consomme la bande passante de Vercel) :
+Les fichiers vidéo et les miniatures sont hébergés sur Cloudflare R2 (bucket `la-bande-media`), pas dans le dépôt GitHub. L'adresse publique du bucket est dans le champ `mediaUrl` de `src/data/site.ts`.
+
+1. Compresse la vidéo pour qu'elle se charge vite sur mobile :
 
 ```bash
 ffmpeg -i entree.mp4 -vf "scale=-2:1280" -c:v libx264 -crf 28 -preset veryfast -c:a aac -b:a 96k -movflags +faststart sortie.mp4
 ```
 
-2. Mets le fichier dans `public/videos/`.
-3. Ajoute l'objet dans le fichier de l'événement avec `src: "/videos/nom.mp4"`.
+2. Dans le tableau de bord Cloudflare (R2 → `la-bande-media`), dépose le fichier dans le dossier `videos/` (et sa miniature éventuelle dans `miniatures/`).
+3. Ajoute l'objet dans le fichier de l'événement avec `src: "/videos/nom.mp4"` (et `thumbnail: "/miniatures/nom.jpg"`).
 4. `git push`.
 
 ## Ajouter un événement
@@ -61,6 +82,14 @@ ffmpeg -i entree.mp4 -vf "scale=-2:1280" -c:v libx264 -crf 28 -preset veryfast -
 
 Modifie le champ `whatsapp` dans `src/data/site.ts`.
 
+## Mise en place (une seule fois)
+
+1. **Cloudflare R2** : dans *R2 → Manage API tokens*, crée un jeton avec le droit **Object Read & Write** limité au bucket `la-bande-media`. Note l'Access Key ID et la Secret Access Key.
+2. **CORS du bucket** : dans *R2 → la-bande-media → Settings → CORS Policy*, colle le contenu de `cloudflare/r2-cors.json` en remplaçant `ADRESSE-DU-SITE.vercel.app` par l'adresse du site.
+3. **Variables d'environnement** : remplis-les dans `.env.local` (en local) et dans Vercel (*Settings → Environment Variables*). La liste est dans `.env.example`. Choisis un `PUBLISH_CODE` difficile à deviner ; pour le changer, modifie la variable dans Vercel puis redéploie.
+
+Ne mets jamais ces clés dans le code ni dans un commit.
+
 ## Déployer sur Vercel
 
-Pousse le projet sur GitHub, puis importe le dépôt dans Vercel (framework : Next.js). Aucune variable d'environnement n'est nécessaire. Chaque `git push` reconstruit et met en ligne le site.
+Pousse le projet sur GitHub, puis importe le dépôt dans Vercel (framework : Next.js). Ajoute les variables d'environnement de `.env.example`. Chaque `git push` reconstruit et met en ligne le site.

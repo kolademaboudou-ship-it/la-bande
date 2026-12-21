@@ -1,11 +1,18 @@
+import { site } from "@/data/site";
+
 export type VideoSource =
   | { type: "youtube"; id: string }
   | { type: "tiktok"; id: string }
   | { type: "local"; path: string };
 
+export function mediaUrl(path: string): string {
+  const isHostedFile = path.startsWith("/videos/") || path.startsWith("/miniatures/");
+  return isHostedFile ? `${site.mediaUrl}${path}` : path;
+}
+
 export function parseSource(src: string): VideoSource {
   if (src.startsWith("/videos/")) {
-    return { type: "local", path: src };
+    return { type: "local", path: mediaUrl(src) };
   }
 
   const ytPatterns = [
@@ -40,7 +47,7 @@ export function sourceLabel(type: VideoSource["type"]): string {
 }
 
 export function thumbnailUrl(src: VideoSource, custom?: string): string | null {
-  if (custom) return custom;
+  if (custom) return mediaUrl(custom);
   if (src.type === "youtube") return `https://i.ytimg.com/vi/${src.id}/hqdefault.jpg`;
   return null;
 }

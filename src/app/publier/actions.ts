@@ -1,0 +1,107 @@
+"use server";
+
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { updateTag } from "next/cache";
+import type { Video } from "@/data/types";
+import { addToCatalog, isEventSlug, isMemberSlug, VIDEOS_TAG } from "@/lib/catalog";
+import { createUploadUrl } from "@/lib/r2";
+import { getAllVideos } from "@/lib/videos";
+import { parseSource } from "@/lib/source";
+import {
+  MAX_VIDEO_MB,
+  VIDEO_EXTENSIONS,
+  type ActionResult,
+  type PublishInput,
+  type UploadTargets,
+} from "@/lib/publish-types";
+
+const WRONG_CODE = "Code de la bande incorrect.";
+
+function codeIsValid(code: string): boolean {
+  const expected = process.env.PUBLISH_CODE;
+  if (!expected) return false;
+  const hash = (value: string) => createHash("sha256").update(value).digest();
+  return timingSafeEqual(hash(code.trim()), hash(expected));
+}
+
+function failure(error: unknown): { ok: false; error: string } {
+  return { ok: false, error: error instanceof Error ? error.message : "Erreur inattendue." };
+}
+
+export async function requestUploadUrls(
+  code: string,
+  file: { type: string; size: number }
+): Promise<ActionResult<UploadTargets>> {
+  if (!codeIsValid(code)) return { ok: false, error: WRONG_CODE };
+  const extension = VIDEO_EXTENSIONS[file.type];
+  if (!extension) return { ok: false, error: "Format non accepté : envoie un fichier MP4, MOV ou WebM." };
+  if (file.size > MAX_VIDEO_MB * 1024 * 1024) {
+    return { ok: false, error: `La vidéo dépasse ${MAX_VIDEO_MB} Mo. Compresse-la avant de l'envoyer.` };
+  }
+  try {
+    const base = `${new Date().toISOString().slice(0, 10)}-${randomBytes(4).toString("hex")}`;
+    const videoPath = `/videos/${base}.${extension}`;
+    const thumbnailPath = `/miniatures/${base}.jpg`;
+    return {
+      ok: true,
+      value: {
+        videoPath,
+        thumbnailPath,
+        videoUrl: await createUploadUrl(videoPath.slice(1), file.type),
+        thumbnailUrl: await createUploadUrl(thumbnailPath.slice(1), "image/jpeg"),
+      },
+    };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+function validate(input: PublishInput): Omit<Video, "slug"> | string {
+  const title = input.title.trim();
+  if (!title || title.length > 120) return "Le titre doit faire entre 1 et 120 caractères.";
+  if (!isEventSlug(input.event)) return "Choisis un événement de la liste.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || Number.isNaN(Date.parse(input.date))) {
+    return "La date n'est pas valide.";
+  }
+  const people = [...new Set(input.people)];
+  if (!people.every(isMemberSlug)) return "Un des membres choisis n'existe pas.";
+
+  const isUploadedFile = /^\/videos\/[\w-]+\.(mp4|mov|webm)$/.test(input.src);
+  if (!isUploadedFile) {
+    try {
+      if (parseSource(input.src).type === "local") return "Ce fichier vidéo n'a pas été envoyé par le site.";
+    } catch (error) {
+      return error instanceof Error ? error.message : "Lien non reconnu.";
+    }
+  }
+  if (input.thumbnail && !/^\/miniatures\/[\w-]+\.jpg$/.test(input.thumbnail)) return "Miniature invalide.";
+  if (input.duration && !/^\d{1,2}:\d{2}(:\d{2})?$/.test(input.duration)) return "Durée invalide.";
+  const description = input.description?.trim();
+  if (description && description.length > 500) return "La description dépasse 500 caractères.";
+
+  return {
+    title,
+    src: input.src.trim(),
+    event: input.event,
+    date: input.date,
+    people,
+    duration: input.duration || undefined,
+    thumbnail: input.thumbnail || undefined,
+    description: description || undefined,
+  };
+}
+
+export async function publishVideo(code: string, input: PublishInput): Promise<ActionResult<string>> {
+  if (!codeIsValid(code)) return { ok: false, error: WRONG_CODE };
+  const video = validate(input);
+  if (typeof video === "string") return { ok: false, error: video };
+
+  try {
+    const takenSlugs = new Set((await getAllVideos()).map((v) => v.slug));
+    const slug = await addToCatalog(video, takenSlugs);
+    updateTag(VIDEOS_TAG);
+    return { ok: true, value: slug };
+  } catch (error) {
+    return failure(error);
+  }
+}

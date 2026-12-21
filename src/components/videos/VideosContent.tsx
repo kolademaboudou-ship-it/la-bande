@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
-import { videos } from "@/data/videos";
+import type { Video } from "@/data/types";
 import { events, type EventSlug } from "@/data/events";
 import { members, type MemberSlug } from "@/data/members";
 import { filterVideos } from "@/lib/filters";
@@ -9,7 +9,7 @@ import { SearchIcon } from "@/components/ui/Icons";
 import VideoCard from "./VideoCard";
 import VideosWhatsApp from "./VideosWhatsApp";
 
-export default function VideosContent() {
+export default function VideosContent({ videos }: { videos: Video[] }) {
   const searchParams = useSearchParams();
   const router = useRouter();
 

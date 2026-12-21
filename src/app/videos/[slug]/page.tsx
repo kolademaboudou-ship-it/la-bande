@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { videos } from "@/data/videos";
-import { getVideo, getEvent, getMember, relatedVideos, formatDate } from "@/lib/queries";
+import { getEvent, getMember, formatDate } from "@/lib/queries";
+import { getAllVideos, getVideo, relatedVideos } from "@/lib/videos";
 import { parseSource, sourceLabel, externalUrl, thumbnailUrl } from "@/lib/source";
 import { site } from "@/data/site";
 import VideoPlayer from "@/components/video/VideoPlayer";
@@ -10,8 +10,8 @@ import ShareButton from "@/components/video/ShareButton";
 import VideoCard from "@/components/videos/VideoCard";
 import { ArrowLeftIcon, WhatsAppIcon } from "@/components/ui/Icons";
 
-export function generateStaticParams() {
-  return videos.map((v) => ({ slug: v.slug }));
+export async function generateStaticParams() {
+  return (await getAllVideos()).map((v) => ({ slug: v.slug }));
 }
 
 export async function generateMetadata({
@@ -20,7 +20,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const video = getVideo(slug);
+  const video = await getVideo(slug);
   if (!video) return {};
   const source = parseSource(video.src);
   const thumb = thumbnailUrl(source, video.thumbnail);
@@ -39,14 +39,14 @@ export default async function VideoPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const video = getVideo(slug);
+  const video = await getVideo(slug);
   if (!video) notFound();
 
   const event = getEvent(video.event);
   const source = parseSource(video.src);
   const label = sourceLabel(source.type);
   const extUrl = externalUrl(video.src, source);
-  const related = relatedVideos(video, 4);
+  const related = await relatedVideos(video, 4);
   const people = video.people.map((s) => getMember(s));
 
   return (

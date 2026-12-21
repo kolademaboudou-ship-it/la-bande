@@ -1,8 +1,9 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const MAX = 300;
-const SRC = new URL("../src", import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1");
+const SRC = fileURLToPath(new URL("../src", import.meta.url));
 const errors = [];
 
 async function walk(dir) {

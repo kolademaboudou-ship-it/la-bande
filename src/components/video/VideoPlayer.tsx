@@ -29,7 +29,7 @@ export default function VideoPlayer({
           playsInline
           autoPlay
           preload="none"
-          poster={customThumbnail}
+          poster={thumb ?? undefined}
           className={`w-full ${aspect} rounded-[32px] bg-dark object-contain`}
         >
           <source src={source.path} />

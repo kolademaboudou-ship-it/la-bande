@@ -1,10 +1,7 @@
 import Link from "next/link";
-import { videos } from "@/data/videos";
 import { PlayIcon } from "@/components/ui/Icons";
 
 export default function Hero() {
-  const count = videos.length;
-
   return (
     <section className="max-w-[1280px] mx-auto px-5 md:px-8 pt-7 md:pt-[72px] pb-14 md:pb-24 relative">
       <p className="mb-4 font-bold tracking-[2px] md:tracking-[3px] uppercase text-xs md:text-sm text-pink">

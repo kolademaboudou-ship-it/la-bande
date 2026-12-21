@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { events } from "@/data/events";
-import { videoCount } from "@/lib/queries";
+import { videoCounts } from "@/lib/videos";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import FadeIn from "@/components/ui/FadeIn";
 
-export default function EventsGrid() {
+export default async function EventsGrid() {
+  const counts = await videoCounts();
+
   return (
     <section id="evenements" className="max-w-[1280px] mx-auto px-5 md:px-8 pt-16 md:pt-[120px] pb-4 md:pb-10">
       <div className="flex flex-wrap justify-between items-end gap-6 mb-5 md:mb-12">
@@ -20,7 +22,7 @@ export default function EventsGrid() {
       {/* Mobile: horizontal scroll */}
       <div className="md:hidden hide-scrollbar flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory">
         {events.map((e) => (
-          <EventCard key={e.slug} event={e} className="flex-none w-[220px] min-h-[160px] snap-start" />
+          <EventCard key={e.slug} event={e} count={counts.get(e.slug) ?? 0} className="flex-none w-[220px] min-h-[160px] snap-start" />
         ))}
       </div>
 
@@ -28,7 +30,7 @@ export default function EventsGrid() {
       <div className="hidden md:grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
         {events.map((e, i) => (
           <FadeIn key={e.slug} delay={i * 80}>
-            <EventCard event={e} className="min-h-[210px]" />
+            <EventCard event={e} count={counts.get(e.slug) ?? 0} className="min-h-[210px]" />
           </FadeIn>
         ))}
       </div>
@@ -38,12 +40,13 @@ export default function EventsGrid() {
 
 function EventCard({
   event,
+  count,
   className = "",
 }: {
   event: (typeof events)[number];
+  count: number;
   className?: string;
 }) {
-  const count = videoCount(event.slug);
   const kindLabel = event.kind === "evenement" ? "Événement" : "Entre nous";
 
   return (

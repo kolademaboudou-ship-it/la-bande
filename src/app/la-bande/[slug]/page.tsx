@@ -2,8 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { members } from "@/data/members";
-import { videos } from "@/data/videos";
-import { getMember } from "@/lib/queries";
+import { getAllVideos } from "@/lib/videos";
 import type { MemberSlug } from "@/data/members";
 import VideoCard from "@/components/videos/VideoCard";
 import FadeIn from "@/components/ui/FadeIn";
@@ -36,7 +35,7 @@ export default async function MemberPage({
   const member = members.find((m) => m.slug === slug);
   if (!member) notFound();
 
-  const memberVideos = videos.filter((v) =>
+  const memberVideos = (await getAllVideos()).filter((v) =>
     v.people.includes(slug as MemberSlug)
   );
   const otherMembers = members.filter((m) => m.slug !== slug);

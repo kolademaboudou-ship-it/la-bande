@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { latestVideos } from "@/lib/queries";
+import { latestVideos } from "@/lib/videos";
 import VideoCard from "@/components/videos/VideoCard";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import FadeIn from "@/components/ui/FadeIn";
 
-export default function LatestVideos() {
-  const latest = latestVideos(4);
+export default async function LatestVideos() {
+  const latest = await latestVideos(4);
 
   return (
     <section className="max-w-[1280px] mx-auto px-5 md:px-8 pt-12 md:pt-[100px] pb-4 md:pb-10">

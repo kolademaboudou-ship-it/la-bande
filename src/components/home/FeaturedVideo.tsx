@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { featuredVideo, getEvent } from "@/lib/queries";
+import { getEvent } from "@/lib/queries";
+import { featuredVideo } from "@/lib/videos";
 import { PlayIcon } from "@/components/ui/Icons";
 import FadeIn from "@/components/ui/FadeIn";
 
-export default function FeaturedVideo() {
-  const video = featuredVideo();
+export default async function FeaturedVideo() {
+  const video = await featuredVideo();
   if (!video) return null;
   const event = getEvent(video.event);
 
