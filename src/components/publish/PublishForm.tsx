@@ -236,23 +236,22 @@ export default function PublishForm({ initialStorage }: { initialStorage: Storag
                   className="w-full px-5 py-4 rounded-[22px] bg-bg border-2 border-line text-text font-medium text-base font-body outline-none focus:border-text resize-none"
                 />
               </FormField>
+              <div className="flex flex-col gap-3 pt-2">
+                <button
+                  type="submit"
+                  disabled={working}
+                  className="w-full min-h-14 px-8 rounded-full border-0 bg-lime text-dark font-bold text-[17px] font-body cursor-pointer disabled:opacity-60 disabled:cursor-wait transition-transform active:scale-[0.98]"
+                >
+                  {working ? "Patiente…" : "Publier la vidéo"}
+                </button>
+                {status.kind === "error" && (
+                  <p className="m-0 px-2 text-sm font-semibold text-pink text-center" aria-live="polite">
+                    {status.message}
+                  </p>
+                )}
+              </div>
             </SectionCard>
           </div>
-        </div>
-
-        <div className="flex flex-col gap-3 pt-2 md:max-w-xs">
-          <button
-            type="submit"
-            disabled={working}
-            className="w-full min-h-14 px-8 rounded-full border-0 bg-lime text-dark font-bold text-[17px] font-body cursor-pointer disabled:opacity-60 disabled:cursor-wait transition-transform active:scale-[0.98]"
-          >
-            {working ? "Patiente…" : "Publier la vidéo"}
-          </button>
-          {status.kind === "error" && (
-            <p className="m-0 px-2 text-sm font-semibold text-pink text-center" aria-live="polite">
-              {status.message}
-            </p>
-          )}
         </div>
       </form>
     </>
