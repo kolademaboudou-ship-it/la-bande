@@ -86,11 +86,12 @@ export async function updateInCatalog(slug: string, updates: Partial<Omit<Video,
   throw new Error("Conflit d'écriture. Réessaie.");
 }
 
-export async function deleteFromCatalog(slug: string): Promise<void> {
+export async function deleteFromCatalog(slug: string): Promise<Record<string, unknown>> {
   for (let attempt = 0; attempt < MAX_WRITE_ATTEMPTS; attempt++) {
     const { entries, etag } = await readCatalogForWrite();
-    const filtered = entries.filter((e) => (e as { slug?: unknown } | null)?.slug !== slug);
-    if (filtered.length === entries.length) throw new Error(`Vidéo « ${slug} » introuvable.`);
+    const removed = entries.find((e) => (e as { slug?: unknown } | null)?.slug === slug);
+    if (!removed) throw new Error(`Vidéo « ${slug} » introuvable.`);
+    const filtered = entries.filter((e) => e !== removed);
 
     const res = await r2Fetch(CATALOG_KEY, {
       method: "PUT",
@@ -100,7 +101,7 @@ export async function deleteFromCatalog(slug: string): Promise<void> {
       },
       body: JSON.stringify(filtered, null, 2),
     });
-    if (res.ok) return;
+    if (res.ok) return removed as Record<string, unknown>;
     if (res.status !== 412) throw new Error(`Suppression impossible (R2 a répondu ${res.status}).`);
   }
   throw new Error("Conflit d'écriture. Réessaie.");

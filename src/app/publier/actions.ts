@@ -4,7 +4,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { updateTag } from "next/cache";
 import type { Video } from "@/data/types";
 import { addToCatalog, updateInCatalog, deleteFromCatalog, fetchPublishedVideos, isEventSlug, isMemberSlug, VIDEOS_TAG } from "@/lib/catalog";
-import { createUploadUrl, getBucketUsage } from "@/lib/r2";
+import { createUploadUrl, getBucketUsage, deleteR2Object } from "@/lib/r2";
 import { getAllVideos } from "@/lib/videos";
 import { parseSource } from "@/lib/source";
 import {
@@ -131,7 +131,13 @@ export async function updateVideo(
 export async function deleteVideo(code: string, slug: string): Promise<ActionResult<void>> {
   if (!codeIsValid(code)) return { ok: false, error: WRONG_CODE };
   try {
-    await deleteFromCatalog(slug);
+    const entry = await deleteFromCatalog(slug);
+    const src = typeof entry.src === "string" ? entry.src : "";
+    const thumb = typeof entry.thumbnail === "string" ? entry.thumbnail : "";
+    const deletes: Promise<void>[] = [];
+    if (src.startsWith("/videos/")) deletes.push(deleteR2Object(src.slice(1)));
+    if (thumb.startsWith("/miniatures/")) deletes.push(deleteR2Object(thumb.slice(1)));
+    await Promise.allSettled(deletes);
     updateTag(VIDEOS_TAG);
     return { ok: true, value: undefined };
   } catch (error) {

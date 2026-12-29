@@ -35,6 +35,11 @@ export function r2Fetch(key: string, init: RequestInit): Promise<Response> {
   return client.fetch(`${bucketUrl}/${key}`, { cache: "no-store", ...init });
 }
 
+export async function deleteR2Object(key: string): Promise<void> {
+  const res = await r2Fetch(key, { method: "DELETE" });
+  if (!res.ok && res.status !== 404) throw new Error(`Suppression R2 impossible (${res.status}).`);
+}
+
 export type BucketUsage = { usedBytes: number; objectCount: number };
 
 export async function getBucketUsage(): Promise<BucketUsage> {
