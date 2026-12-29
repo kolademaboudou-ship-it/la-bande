@@ -146,7 +146,20 @@ export default function PublishForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-7 max-w-[720px]">
       <FormField label="Code de la bande" hint="Le code partagé dans le groupe WhatsApp.">
-        <input ref={codeRef} name="code" type="password" required autoComplete="off" className={inputClass} />
+        <input
+          ref={codeRef}
+          name="code"
+          type="password"
+          required
+          autoComplete="off"
+          className={inputClass}
+          onBlur={() => {
+            const code = codeRef.current?.value;
+            if (code && !storage) {
+              getStorageUsage(code).then((r) => { if (r.ok) setStorage(r.value); });
+            }
+          }}
+        />
       </FormField>
 
       {storage && <StorageBar storage={storage} fileSize={fileSize} />}
@@ -171,7 +184,7 @@ export default function PublishForm() {
           </select>
         </FormField>
         <FormField label="Date">
-          <input ref={dateRef} name="date" type="date" required className={inputClass} />
+          <input ref={dateRef} name="date" type="date" required className={`${inputClass} min-w-0 [&::-webkit-date-and-time-value]:text-left`} />
         </FormField>
       </div>
 
