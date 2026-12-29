@@ -211,7 +211,7 @@ export default function PublishForm({ initialStorage }: { initialStorage: Storag
           </SectionTitle>
           <div className="grid gap-5 md:grid-cols-2">
             <FormField label="Événement">
-              <select name="event" required defaultValue="" className={inputClass}>
+              <select name="event" required defaultValue="" className="w-full min-h-14 px-5 py-3 rounded-[22px] bg-bg border-2 border-line text-text font-medium text-base font-body outline-none focus:border-text transition-colors">
                 <option value="" disabled>Choisis…</option>
                 {events.map((e) => (
                   <option key={e.slug} value={e.slug}>{e.name}</option>
@@ -219,7 +219,7 @@ export default function PublishForm({ initialStorage }: { initialStorage: Storag
               </select>
             </FormField>
             <FormField label="Date">
-              <input ref={dateRef} name="date" type="date" required className={`${inputClass} min-w-0 [&::-webkit-date-and-time-value]:text-left`} />
+              <input ref={dateRef} name="date" type="date" required className="w-full min-h-14 px-5 py-3 rounded-[22px] bg-bg border-2 border-line text-text font-medium text-base font-body outline-none focus:border-text transition-colors" />
             </FormField>
           </div>
           <PeoplePicker />
