@@ -7,7 +7,7 @@ import { slugify, uniqueSlug } from "./slug";
 
 export const VIDEOS_TAG = "videos";
 const CATALOG_KEY = "donnees/videos.json";
-const MAX_WRITE_ATTEMPTS = 3;
+const WRITE_HEADERS = { "Content-Type": "application/json" };
 
 export function isEventSlug(value: unknown): value is EventSlug {
   return events.some((e) => e.slug === value);
@@ -56,77 +56,48 @@ export async function fetchPublishedVideos(): Promise<Video[]> {
   }
 }
 
-async function readCatalogForWrite(): Promise<{ entries: unknown[]; etag: string | null }> {
+async function readCatalog(): Promise<unknown[]> {
   const res = await r2Fetch(CATALOG_KEY, { method: "GET" });
-  if (res.status === 404) return { entries: [], etag: null };
+  if (res.status === 404) return [];
   if (!res.ok) throw new Error(`Lecture du catalogue impossible (R2 a répondu ${res.status}).`);
   const entries: unknown = await res.json();
   if (!Array.isArray(entries)) throw new Error("Le catalogue des vidéos dans R2 est abîmé.");
-  return { entries, etag: res.headers.get("ETag") };
+  return entries;
+}
+
+async function writeCatalog(entries: unknown[]): Promise<void> {
+  const res = await r2Fetch(CATALOG_KEY, {
+    method: "PUT",
+    headers: WRITE_HEADERS,
+    body: JSON.stringify(entries, null, 2),
+  });
+  if (!res.ok) throw new Error(`Écriture du catalogue impossible (R2 a répondu ${res.status}).`);
 }
 
 export async function updateInCatalog(slug: string, updates: Partial<Omit<Video, "slug">>): Promise<void> {
-  for (let attempt = 0; attempt < MAX_WRITE_ATTEMPTS; attempt++) {
-    const { entries, etag } = await readCatalogForWrite();
-    const index = entries.findIndex((e) => (e as { slug?: unknown } | null)?.slug === slug);
-    if (index === -1) throw new Error(`Vidéo « ${slug} » introuvable dans le catalogue.`);
-    entries[index] = { ...(entries[index] as object), ...updates };
-
-    const res = await r2Fetch(CATALOG_KEY, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        ...(etag ? { "If-Match": etag } : {}),
-      },
-      body: JSON.stringify(entries, null, 2),
-    });
-    if (res.ok) return;
-    if (res.status !== 412) throw new Error(`Mise à jour impossible (R2 a répondu ${res.status}).`);
-  }
-  throw new Error("Conflit d'écriture. Réessaie.");
+  const entries = await readCatalog();
+  const index = entries.findIndex((e) => (e as { slug?: unknown } | null)?.slug === slug);
+  if (index === -1) throw new Error(`Vidéo « ${slug} » introuvable dans le catalogue.`);
+  entries[index] = { ...(entries[index] as object), ...updates };
+  await writeCatalog(entries);
 }
 
 export async function deleteFromCatalog(slug: string): Promise<Record<string, unknown>> {
-  for (let attempt = 0; attempt < MAX_WRITE_ATTEMPTS; attempt++) {
-    const { entries, etag } = await readCatalogForWrite();
-    const removed = entries.find((e) => (e as { slug?: unknown } | null)?.slug === slug);
-    if (!removed) throw new Error(`Vidéo « ${slug} » introuvable.`);
-    const filtered = entries.filter((e) => e !== removed);
-
-    const res = await r2Fetch(CATALOG_KEY, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        ...(etag ? { "If-Match": etag } : {}),
-      },
-      body: JSON.stringify(filtered, null, 2),
-    });
-    if (res.ok) return removed as Record<string, unknown>;
-    if (res.status !== 412) throw new Error(`Suppression impossible (R2 a répondu ${res.status}).`);
-  }
-  throw new Error("Conflit d'écriture. Réessaie.");
+  const entries = await readCatalog();
+  const removed = entries.find((e) => (e as { slug?: unknown } | null)?.slug === slug);
+  if (!removed) throw new Error(`Vidéo « ${slug} » introuvable.`);
+  await writeCatalog(entries.filter((e) => e !== removed));
+  return removed as Record<string, unknown>;
 }
 
 export async function addToCatalog(video: Omit<Video, "slug">, takenSlugs: Set<string>): Promise<string> {
-  for (let attempt = 0; attempt < MAX_WRITE_ATTEMPTS; attempt++) {
-    const { entries, etag } = await readCatalogForWrite();
-    const taken = new Set(takenSlugs);
-    for (const entry of entries) {
-      const slug = (entry as { slug?: unknown } | null)?.slug;
-      if (typeof slug === "string") taken.add(slug);
-    }
-    const slug = uniqueSlug(slugify(video.title), taken);
-
-    const res = await r2Fetch(CATALOG_KEY, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        ...(etag ? { "If-Match": etag } : { "If-None-Match": "*" }),
-      },
-      body: JSON.stringify([...entries, { ...video, slug }], null, 2),
-    });
-    if (res.ok) return slug;
-    if (res.status !== 412) throw new Error(`Enregistrement impossible (R2 a répondu ${res.status}).`);
+  const entries = await readCatalog();
+  const taken = new Set(takenSlugs);
+  for (const entry of entries) {
+    const s = (entry as { slug?: unknown } | null)?.slug;
+    if (typeof s === "string") taken.add(s);
   }
-  throw new Error("Plusieurs vidéos sont publiées en même temps. Réessaie dans un instant.");
+  const slug = uniqueSlug(slugify(video.title), taken);
+  await writeCatalog([...entries, { ...video, slug }]);
+  return slug;
 }
