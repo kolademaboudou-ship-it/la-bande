@@ -131,7 +131,7 @@ export default function ManageVideos({ allVideos }: { allVideos: Video[] }) {
   if (editing) return <EditView video={editing} onBack={() => setEditing(null)} />;
 
   return (
-    <div className="flex flex-col gap-4 max-w-[720px]">
+    <div className="flex flex-col gap-4">
       <p className="text-sm text-muted m-0">{allVideos.length} vidéo{allVideos.length > 1 ? "s" : ""}</p>
       {allVideos.map((v) => (
         <div key={v.slug} className="flex flex-col md:flex-row md:items-center gap-3 md:gap-5 p-4 md:p-5 rounded-[22px] bg-surface border border-line/50">
