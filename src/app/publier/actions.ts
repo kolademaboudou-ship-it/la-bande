@@ -94,20 +94,12 @@ function validate(input: PublishInput): Omit<Video, "slug"> | string {
 
 const FREE_TIER_BYTES = 10 * 1024 * 1024 * 1024;
 
-export async function getStorageUsage(code: string): Promise<ActionResult<StorageInfo>> {
-  if (!codeIsValid(code)) return { ok: false, error: WRONG_CODE };
+export async function getStorageUsage(): Promise<StorageInfo | null> {
   try {
     const usage = await getBucketUsage();
-    return {
-      ok: true,
-      value: {
-        usedBytes: usage.usedBytes,
-        totalBytes: FREE_TIER_BYTES,
-        objectCount: usage.objectCount,
-      },
-    };
-  } catch (error) {
-    return failure(error);
+    return { usedBytes: usage.usedBytes, totalBytes: FREE_TIER_BYTES, objectCount: usage.objectCount };
+  } catch {
+    return null;
   }
 }
 

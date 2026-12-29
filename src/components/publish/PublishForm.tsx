@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { events } from "@/data/events";
-import { getStorageUsage, publishVideo, requestUploadUrls } from "@/app/publier/actions";
+import { publishVideo, requestUploadUrls } from "@/app/publier/actions";
 import { VIDEO_EXTENSIONS, type StorageInfo } from "@/lib/publish-types";
 import { readVideoDetails, uploadFile } from "@/lib/upload";
 import FormField, { inputClass } from "./FormField";
@@ -87,11 +87,10 @@ function StorageBar({ storage, fileSize }: { storage: StorageInfo; fileSize: num
   );
 }
 
-export default function PublishForm() {
+export default function PublishForm({ initialStorage }: { initialStorage: StorageInfo | null }) {
   const router = useRouter();
   const [mode, setMode] = useState<SourceMode>("file");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
-  const [storage, setStorage] = useState<StorageInfo | null>(null);
   const [fileSize, setFileSize] = useState<number | null>(null);
   const codeRef = useRef<HTMLInputElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
@@ -99,10 +98,6 @@ export default function PublishForm() {
   useEffect(() => {
     if (codeRef.current) codeRef.current.value = localStorage.getItem(CODE_STORAGE_KEY) ?? "";
     if (dateRef.current) dateRef.current.value = new Date().toISOString().slice(0, 10);
-    const savedCode = localStorage.getItem(CODE_STORAGE_KEY);
-    if (savedCode) {
-      getStorageUsage(savedCode).then((r) => { if (r.ok) setStorage(r.value); });
-    }
   }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -145,24 +140,11 @@ export default function PublishForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-7 max-w-[720px]">
-      <FormField label="Code de la bande" hint="Le code partagé dans le groupe WhatsApp.">
-        <input
-          ref={codeRef}
-          name="code"
-          type="password"
-          required
-          autoComplete="off"
-          className={inputClass}
-          onBlur={() => {
-            const code = codeRef.current?.value;
-            if (code && !storage) {
-              getStorageUsage(code).then((r) => { if (r.ok) setStorage(r.value); });
-            }
-          }}
-        />
-      </FormField>
+      {initialStorage && <StorageBar storage={initialStorage} fileSize={fileSize} />}
 
-      {storage && <StorageBar storage={storage} fileSize={fileSize} />}
+      <FormField label="Code de la bande" hint="Le code partagé dans le groupe WhatsApp.">
+        <input ref={codeRef} name="code" type="password" required autoComplete="off" className={inputClass} />
+      </FormField>
 
       <SourceField mode={mode} onModeChange={setMode} onFileChange={(f) => setFileSize(f ? f.size : null)} />
 

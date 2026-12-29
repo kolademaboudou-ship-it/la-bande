@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getStorageUsage } from "./actions";
 import PublishForm from "@/components/publish/PublishForm";
 
 export const metadata: Metadata = {
@@ -6,7 +7,9 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function PublishPage() {
+export default async function PublishPage() {
+  const storage = await getStorageUsage();
+
   return (
     <section className="max-w-[1280px] mx-auto px-5 md:px-8 pt-6 md:pt-14 pb-24">
       <p className="mb-4 font-bold tracking-[2px] md:tracking-[3px] uppercase text-xs md:text-sm text-pink">
@@ -15,7 +18,7 @@ export default function PublishPage() {
       <h1 className="font-heading font-black text-[clamp(36px,8vw,104px)] leading-[0.95] tracking-[-2px] md:tracking-[-3px] uppercase m-0 mb-10">
         Publier une vidéo
       </h1>
-      <PublishForm />
+      <PublishForm initialStorage={storage} />
     </section>
   );
 }
