@@ -3,7 +3,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { updateTag } from "next/cache";
 import type { Video } from "@/data/types";
-import { addToCatalog, isEventSlug, isMemberSlug, VIDEOS_TAG } from "@/lib/catalog";
+import { addToCatalog, updateInCatalog, deleteFromCatalog, fetchPublishedVideos, isEventSlug, isMemberSlug, VIDEOS_TAG } from "@/lib/catalog";
 import { createUploadUrl, getBucketUsage } from "@/lib/r2";
 import { getAllVideos } from "@/lib/videos";
 import { parseSource } from "@/lib/source";
@@ -100,6 +100,42 @@ export async function getStorageUsage(): Promise<StorageInfo | null> {
     return { usedBytes: usage.usedBytes, totalBytes: FREE_TIER_BYTES, objectCount: usage.objectCount };
   } catch {
     return null;
+  }
+}
+
+export async function getPublishedVideos(code: string): Promise<ActionResult<Video[]>> {
+  if (!codeIsValid(code)) return { ok: false, error: WRONG_CODE };
+  try {
+    const videos = await fetchPublishedVideos();
+    return { ok: true, value: videos };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export async function updateVideo(
+  code: string,
+  slug: string,
+  updates: Partial<Omit<Video, "slug">>
+): Promise<ActionResult<void>> {
+  if (!codeIsValid(code)) return { ok: false, error: WRONG_CODE };
+  try {
+    await updateInCatalog(slug, updates);
+    updateTag(VIDEOS_TAG);
+    return { ok: true, value: undefined };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export async function deleteVideo(code: string, slug: string): Promise<ActionResult<void>> {
+  if (!codeIsValid(code)) return { ok: false, error: WRONG_CODE };
+  try {
+    await deleteFromCatalog(slug);
+    updateTag(VIDEOS_TAG);
+    return { ok: true, value: undefined };
+  } catch (error) {
+    return failure(error);
   }
 }
 

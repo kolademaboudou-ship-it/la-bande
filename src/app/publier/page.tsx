@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getStorageUsage } from "./actions";
 import PublishForm from "@/components/publish/PublishForm";
 
@@ -19,6 +20,11 @@ export default async function PublishPage() {
         Publier une vidéo
       </h1>
       <PublishForm initialStorage={storage} />
+      <div className="mt-8 max-w-[720px]">
+        <Link href="/publier/gerer" className="text-sm font-semibold text-muted hover:text-text no-underline">
+          Modifier ou supprimer une vidéo &rarr;
+        </Link>
+      </div>
     </section>
   );
 }

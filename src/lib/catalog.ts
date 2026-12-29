@@ -65,6 +65,47 @@ async function readCatalogForWrite(): Promise<{ entries: unknown[]; etag: string
   return { entries, etag: res.headers.get("ETag") };
 }
 
+export async function updateInCatalog(slug: string, updates: Partial<Omit<Video, "slug">>): Promise<void> {
+  for (let attempt = 0; attempt < MAX_WRITE_ATTEMPTS; attempt++) {
+    const { entries, etag } = await readCatalogForWrite();
+    const index = entries.findIndex((e) => (e as { slug?: unknown } | null)?.slug === slug);
+    if (index === -1) throw new Error(`Vidéo « ${slug} » introuvable dans le catalogue.`);
+    entries[index] = { ...(entries[index] as object), ...updates };
+
+    const res = await r2Fetch(CATALOG_KEY, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        ...(etag ? { "If-Match": etag } : {}),
+      },
+      body: JSON.stringify(entries, null, 2),
+    });
+    if (res.ok) return;
+    if (res.status !== 412) throw new Error(`Mise à jour impossible (R2 a répondu ${res.status}).`);
+  }
+  throw new Error("Conflit d'écriture. Réessaie.");
+}
+
+export async function deleteFromCatalog(slug: string): Promise<void> {
+  for (let attempt = 0; attempt < MAX_WRITE_ATTEMPTS; attempt++) {
+    const { entries, etag } = await readCatalogForWrite();
+    const filtered = entries.filter((e) => (e as { slug?: unknown } | null)?.slug !== slug);
+    if (filtered.length === entries.length) throw new Error(`Vidéo « ${slug} » introuvable.`);
+
+    const res = await r2Fetch(CATALOG_KEY, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        ...(etag ? { "If-Match": etag } : {}),
+      },
+      body: JSON.stringify(filtered, null, 2),
+    });
+    if (res.ok) return;
+    if (res.status !== 412) throw new Error(`Suppression impossible (R2 a répondu ${res.status}).`);
+  }
+  throw new Error("Conflit d'écriture. Réessaie.");
+}
+
 export async function addToCatalog(video: Omit<Video, "slug">, takenSlugs: Set<string>): Promise<string> {
   for (let attempt = 0; attempt < MAX_WRITE_ATTEMPTS; attempt++) {
     const { entries, etag } = await readCatalogForWrite();

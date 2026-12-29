@@ -219,7 +219,7 @@ export default function PublishForm({ initialStorage }: { initialStorage: Storag
               </select>
             </FormField>
             <FormField label="Date">
-              <input ref={dateRef} name="date" type="date" required className="w-full min-h-14 px-5 py-3 rounded-[22px] bg-bg border-2 border-line text-text font-medium text-base font-body outline-none focus:border-text transition-colors" />
+              <input ref={dateRef} name="date" type="date" required className="w-full min-h-14 px-4 py-3 rounded-xl bg-bg border-2 border-line text-text font-medium text-base font-body outline-none focus:border-text [-webkit-appearance:none]" />
             </FormField>
           </div>
           <PeoplePicker />
