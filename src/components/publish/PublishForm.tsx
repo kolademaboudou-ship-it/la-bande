@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { events } from "@/data/events";
-import { publishVideo, requestUploadUrls } from "@/app/publier/actions";
-import { VIDEO_EXTENSIONS } from "@/lib/publish-types";
+import { getStorageUsage, publishVideo, requestUploadUrls } from "@/app/publier/actions";
+import { VIDEO_EXTENSIONS, type StorageInfo } from "@/lib/publish-types";
 import { readVideoDetails, uploadFile } from "@/lib/upload";
 import FormField, { inputClass } from "./FormField";
 import PeoplePicker from "./PeoplePicker";
@@ -15,6 +15,12 @@ const CODE_STORAGE_KEY = "la-bande-code";
 type Status = { kind: "idle" } | { kind: "working"; message: string } | { kind: "error"; message: string };
 
 type UploadedVideo = { src: string; thumbnail?: string; duration?: string };
+
+function formatSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} Ko`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} Go`;
+}
 
 function videoType(file: File): string {
   if (file.type) return file.type;
@@ -46,16 +52,57 @@ async function uploadVideo(
   return { src: targets.value.videoPath, thumbnail, duration: details.duration };
 }
 
+function StorageBar({ storage, fileSize }: { storage: StorageInfo; fileSize: number | null }) {
+  const usedPercent = (storage.usedBytes / storage.totalBytes) * 100;
+  const filePercent = fileSize ? (fileSize / storage.totalBytes) * 100 : 0;
+  const totalPercent = Math.min(usedPercent + filePercent, 100);
+  const remaining = storage.totalBytes - storage.usedBytes;
+  const wouldExceed = fileSize ? fileSize > remaining : false;
+
+  return (
+    <div className="flex flex-col gap-2 p-5 rounded-[22px] bg-surface border-2 border-line">
+      <div className="flex justify-between items-baseline text-sm font-semibold">
+        <span className="text-text">
+          Stockage : {formatSize(storage.usedBytes)} / {formatSize(storage.totalBytes)}
+        </span>
+        <span className="text-muted">{storage.objectCount} fichier{storage.objectCount > 1 ? "s" : ""}</span>
+      </div>
+      <div className="h-3 rounded-full bg-surface2 overflow-hidden">
+        <div className="h-full rounded-full flex">
+          <div className="bg-hl h-full" style={{ width: `${usedPercent}%` }} />
+          {filePercent > 0 && (
+            <div className={`h-full ${wouldExceed ? "bg-pink" : "bg-hl/50"}`} style={{ width: `${Math.min(filePercent, 100 - usedPercent)}%` }} />
+          )}
+        </div>
+      </div>
+      <div className="flex justify-between text-xs text-muted">
+        <span>Reste : {formatSize(remaining)}</span>
+        {fileSize !== null && (
+          <span className={wouldExceed ? "text-pink font-bold" : ""}>
+            Fichier : {formatSize(fileSize)}{wouldExceed ? " — Pas assez d'espace !" : ""}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function PublishForm() {
   const router = useRouter();
   const [mode, setMode] = useState<SourceMode>("file");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [storage, setStorage] = useState<StorageInfo | null>(null);
+  const [fileSize, setFileSize] = useState<number | null>(null);
   const codeRef = useRef<HTMLInputElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (codeRef.current) codeRef.current.value = localStorage.getItem(CODE_STORAGE_KEY) ?? "";
     if (dateRef.current) dateRef.current.value = new Date().toISOString().slice(0, 10);
+    const savedCode = localStorage.getItem(CODE_STORAGE_KEY);
+    if (savedCode) {
+      getStorageUsage(savedCode).then((r) => { if (r.ok) setStorage(r.value); });
+    }
   }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -102,7 +149,9 @@ export default function PublishForm() {
         <input ref={codeRef} name="code" type="password" required autoComplete="off" className={inputClass} />
       </FormField>
 
-      <SourceField mode={mode} onModeChange={setMode} />
+      {storage && <StorageBar storage={storage} fileSize={fileSize} />}
+
+      <SourceField mode={mode} onModeChange={setMode} onFileChange={(f) => setFileSize(f ? f.size : null)} />
 
       <FormField label="Titre">
         <input name="title" required maxLength={120} placeholder="Il jure qu'il maîtrise le pas…" className={inputClass} />

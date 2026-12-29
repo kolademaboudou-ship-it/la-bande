@@ -34,3 +34,31 @@ export function r2Fetch(key: string, init: RequestInit): Promise<Response> {
   const { client, bucketUrl } = r2();
   return client.fetch(`${bucketUrl}/${key}`, { cache: "no-store", ...init });
 }
+
+export type BucketUsage = { usedBytes: number; objectCount: number };
+
+export async function getBucketUsage(): Promise<BucketUsage> {
+  const { client, bucketUrl } = r2();
+  let usedBytes = 0;
+  let objectCount = 0;
+  let continuationToken: string | undefined;
+
+  do {
+    const url = new URL(bucketUrl);
+    url.searchParams.set("list-type", "2");
+    if (continuationToken) url.searchParams.set("continuation-token", continuationToken);
+
+    const res = await client.fetch(url, { method: "GET", cache: "no-store" });
+    const xml = await res.text();
+
+    for (const match of xml.matchAll(/<Size>(\d+)<\/Size>/g)) {
+      usedBytes += Number(match[1]);
+      objectCount++;
+    }
+
+    const tokenMatch = xml.match(/<NextContinuationToken>(.+?)<\/NextContinuationToken>/);
+    continuationToken = tokenMatch ? tokenMatch[1] : undefined;
+  } while (continuationToken);
+
+  return { usedBytes, objectCount };
+}

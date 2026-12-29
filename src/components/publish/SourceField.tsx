@@ -11,9 +11,11 @@ const MODES: { value: SourceMode; label: string }[] = [
 export default function SourceField({
   mode,
   onModeChange,
+  onFileChange,
 }: {
   mode: SourceMode;
   onModeChange: (mode: SourceMode) => void;
+  onFileChange?: (file: File | null) => void;
 }) {
   return (
     <div className="flex flex-col gap-4">
@@ -41,6 +43,7 @@ export default function SourceField({
             name="file"
             accept="video/mp4,video/quicktime,video/webm"
             required
+            onChange={(e) => onFileChange?.(e.target.files?.[0] ?? null)}
             className="w-full p-4 rounded-[22px] bg-surface border-2 border-dashed border-line text-text file:mr-4 file:px-4 file:py-2 file:rounded-full file:border-0 file:bg-lime file:text-dark file:font-bold"
           />
         </FormField>

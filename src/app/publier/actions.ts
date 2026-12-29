@@ -4,7 +4,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { updateTag } from "next/cache";
 import type { Video } from "@/data/types";
 import { addToCatalog, isEventSlug, isMemberSlug, VIDEOS_TAG } from "@/lib/catalog";
-import { createUploadUrl } from "@/lib/r2";
+import { createUploadUrl, getBucketUsage } from "@/lib/r2";
 import { getAllVideos } from "@/lib/videos";
 import { parseSource } from "@/lib/source";
 import {
@@ -13,6 +13,7 @@ import {
   type ActionResult,
   type PublishInput,
   type UploadTargets,
+  type StorageInfo,
 } from "@/lib/publish-types";
 
 const WRONG_CODE = "Code de la bande incorrect.";
@@ -89,6 +90,25 @@ function validate(input: PublishInput): Omit<Video, "slug"> | string {
     thumbnail: input.thumbnail || undefined,
     description: description || undefined,
   };
+}
+
+const FREE_TIER_BYTES = 10 * 1024 * 1024 * 1024;
+
+export async function getStorageUsage(code: string): Promise<ActionResult<StorageInfo>> {
+  if (!codeIsValid(code)) return { ok: false, error: WRONG_CODE };
+  try {
+    const usage = await getBucketUsage();
+    return {
+      ok: true,
+      value: {
+        usedBytes: usage.usedBytes,
+        totalBytes: FREE_TIER_BYTES,
+        objectCount: usage.objectCount,
+      },
+    };
+  } catch (error) {
+    return failure(error);
+  }
 }
 
 export async function publishVideo(code: string, input: PublishInput): Promise<ActionResult<string>> {
