@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { events } from "@/data/events";
 import { members } from "@/data/members";
-import { site } from "@/data/site";
 import type { Video } from "@/data/types";
 import FormField, { inputClass } from "./FormField";
 import PeoplePicker from "./PeoplePicker";
@@ -24,11 +23,6 @@ function memberNames(slugs: string[]) {
   return slugs.map((s) => members.find((m) => m.slug === s)?.name ?? s).join(", ");
 }
 
-function thumbnailUrl(v: Video): string | null {
-  if (v.thumbnail) return v.thumbnail.startsWith("/") ? `${site.mediaUrl}${v.thumbnail}` : v.thumbnail;
-  return null;
-}
-
 function sourceLabel(src: string) {
   if (src.includes("tiktok.com")) return "TikTok";
   if (src.includes("youtube.com") || src.includes("youtu.be")) return "YouTube";
@@ -37,7 +31,6 @@ function sourceLabel(src: string) {
 
 function EditView({ video, onBack }: { video: Video; onBack: () => void }) {
   const [src, setSrc] = useState(video.src);
-  const [thumb, setThumb] = useState(video.thumbnail ?? "");
 
   return (
     <div className="flex flex-col gap-5 max-w-[720px]">
@@ -66,31 +59,6 @@ function EditView({ video, onBack }: { video: Video; onBack: () => void }) {
                 <input type="url" placeholder="https://www.tiktok.com/@compte/video/…" className="w-full h-11 px-4 rounded-xl bg-surface border-2 border-line text-text text-sm font-body outline-none focus:border-text" />
                 <span className="text-xs text-muted">ou</span>
                 <input type="file" accept="video/mp4,video/quicktime,video/webm" className="w-full p-3 rounded-xl bg-surface border-2 border-dashed border-line text-text text-sm file:mr-3 file:px-3 file:py-1.5 file:rounded-full file:border-0 file:bg-lime file:text-dark file:font-bold file:text-xs file:cursor-pointer" />
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Thumbnail */}
-        <div className="flex flex-col gap-3">
-          <span className="text-[13px] font-bold tracking-[1px] uppercase text-faint">Miniature</span>
-          <div className="flex flex-col gap-3 p-4 rounded-[18px] bg-bg border border-line/50">
-            {thumb ? (
-              <div className="flex items-center gap-3">
-                <div className="w-20 h-14 rounded-lg bg-surface2 overflow-hidden flex-none">
-                  <img src={thumbnailUrl({ ...video, thumbnail: thumb }) ?? ""} alt="" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="m-0 text-xs text-muted truncate">{thumb}</p>
-                </div>
-                <button type="button" onClick={() => setThumb("")} className="flex-none min-h-9 px-3 rounded-full bg-transparent text-pink font-semibold text-xs border border-pink/30 cursor-pointer font-body">
-                  Retirer
-                </button>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-2">
-                <p className="m-0 text-xs text-muted">Pas de miniature — ajoutes-en une :</p>
-                <input type="file" accept="image/jpeg,image/png,image/webp" className="w-full p-3 rounded-xl bg-surface border-2 border-dashed border-line text-text text-sm file:mr-3 file:px-3 file:py-1.5 file:rounded-full file:border-0 file:bg-lime file:text-dark file:font-bold file:text-xs file:cursor-pointer" />
               </div>
             )}
           </div>
