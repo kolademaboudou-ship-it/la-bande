@@ -22,9 +22,9 @@ export default function Header() {
         <Link href="/videos" className="px-[18px] py-3 rounded-full text-text no-underline font-semibold hover:opacity-85">
           Les vidéos
         </Link>
-        <Link href="/publier" className="px-[18px] py-3 rounded-full text-text no-underline font-semibold hover:opacity-85">
+        {/* <Link href="/publier" className="px-[18px] py-3 rounded-full text-text no-underline font-semibold hover:opacity-85">
           Publier
-        </Link>
+        </Link> */}
         <ThemeToggle />
         <a
           href={site.whatsapp}
@@ -39,9 +39,9 @@ export default function Header() {
 
       {/* Mobile nav */}
       <div className="flex md:hidden items-center gap-1">
-        <Link href="/publier" className="min-h-[44px] px-4 inline-flex items-center rounded-full border-2 border-line text-text no-underline font-semibold text-sm">
+        {/* <Link href="/publier" className="min-h-[44px] px-4 inline-flex items-center rounded-full border-2 border-line text-text no-underline font-semibold text-sm">
           Publier
-        </Link>
+        </Link> */}
         <ThemeToggle />
       </div>
     </header>
