@@ -1,5 +1,5 @@
 export const inputClass =
-  "w-full h-14 px-5 rounded-full bg-surface border-2 border-line text-text font-medium text-base font-body outline-none focus:border-text";
+  "w-full h-14 px-5 rounded-full bg-bg border-2 border-line text-text font-medium text-base font-body outline-none focus:border-text transition-colors";
 
 export default function FormField({
   label,
