@@ -12,6 +12,7 @@ import ShareButton from "@/components/video/ShareButton";
 import SidebarCard from "@/components/video/SidebarCard";
 import VideoCard from "@/components/videos/VideoCard";
 import ViewCount from "@/components/ui/ViewCount";
+import CommentSection from "@/components/video/CommentSection";
 import { ArrowLeftIcon, WhatsAppIcon } from "@/components/ui/Icons";
 
 export async function generateStaticParams() {
@@ -140,6 +141,8 @@ export default async function VideoPage({
               </a>
             )}
           </div>
+
+          <CommentSection slug={video.slug} />
         </div>
 
         {/* Colonne droite : suggestions style YouTube */}

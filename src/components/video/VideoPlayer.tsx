@@ -121,7 +121,12 @@ export default function VideoPlayer({
   function togglePlay() {
     const v = videoRef.current;
     if (!v) return;
-    if (v.paused) v.play(); else v.pause();
+    if (v.paused) {
+      v.play();
+    } else {
+      wasPlaying.current = false;
+      v.pause();
+    }
   }
 
   function handleVideoTap(e: React.MouseEvent<HTMLDivElement>) {
@@ -171,7 +176,7 @@ export default function VideoPlayer({
             onCanPlay={handleCanPlay}
             onTimeUpdate={handleTimeUpdate}
             onPlay={() => { setPaused(false); wasPlaying.current = true; }}
-            onPause={() => { setPaused(true); wasPlaying.current = false; }}
+            onPause={() => setPaused(true)}
             className={`absolute inset-0 w-full h-full ${fill ? "object-cover" : "object-contain"}`}
           >
             <source src={source.path} />
