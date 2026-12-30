@@ -7,16 +7,21 @@ export type UploadTargets = {
   thumbnailPath: string;
 };
 
-export type PublishInput = {
+export type PublicationDetails = {
   title: string;
-  src: string;
   event: string;
   date: string;
   people: string[];
-  duration?: string;
-  thumbnail?: string;
   description?: string;
 };
+
+export type PublishInput = PublicationDetails & {
+  src: string;
+  duration?: string;
+  thumbnail?: string;
+};
+
+export type UnusedFile = { key: string; size: number; lastModified: string };
 
 export const VIDEO_EXTENSIONS: Record<string, string> = {
   "video/mp4": "mp4",

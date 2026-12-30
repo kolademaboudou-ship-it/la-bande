@@ -28,7 +28,9 @@ La vidéo apparaît tout de suite sur le site. La miniature et la durée sont ca
 
 Tout est stocké dans Cloudflare R2 (bucket `la-bande-media`) : les fichiers dans `videos/` et `miniatures/`, et la liste des vidéos publiées dans `donnees/videos.json`.
 
-Pour retirer une vidéo publiée : dans Cloudflare, télécharge `donnees/videos.json`, supprime le bloc de la vidéo, puis renvoie le fichier au même endroit (et supprime son fichier dans `videos/` si besoin). Le site se met à jour dans l'heure.
+Pour modifier ou retirer une vidéo publiée, va sur `/publier/gerer` avec le code de la bande. Supprimer une vidéo efface aussi son fichier et sa miniature dans R2.
+
+Si une publication échoue, le site efface les fichiers déjà envoyés. S'il en reste (page fermée au mauvais moment, par exemple), utilise « Nettoyer le stockage » en bas de `/publier/gerer`. Les fichiers déposés à la main dans R2 et ceux de moins d'une heure ne sont jamais proposés.
 
 ## Comment les vues sont comptées
 

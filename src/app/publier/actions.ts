@@ -3,18 +3,21 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { updateTag } from "next/cache";
 import type { Video } from "@/data/types";
-import { addToCatalog, updateInCatalog, deleteFromCatalog, fetchPublishedVideos, isEventSlug, isMemberSlug, VIDEOS_TAG } from "@/lib/catalog";
+import { addToCatalog, updateInCatalog, deleteFromCatalog, fetchPublishedVideos, VIDEOS_TAG } from "@/lib/catalog";
 import { createUploadUrl, getBucketUsage, deleteR2Object } from "@/lib/r2";
 import { getAllVideos } from "@/lib/videos";
 import { getViewCounts } from "@/lib/views";
-import { parseSource } from "@/lib/source";
+import { deleteUnusedFiles, discardUpload, findUnusedFiles } from "@/lib/unused-files";
+import { validateDetails, validatePublication } from "@/lib/validate-publication";
 import {
   MAX_VIDEO_MB,
   VIDEO_EXTENSIONS,
   type ActionResult,
+  type PublicationDetails,
   type PublishInput,
   type UploadTargets,
   type StorageInfo,
+  type UnusedFile,
 } from "@/lib/publish-types";
 
 const WRONG_CODE = "Code de la bande incorrect.";
@@ -30,8 +33,10 @@ function failure(error: unknown): { ok: false; error: string } {
   return { ok: false, error: error instanceof Error ? error.message : "Erreur inattendue." };
 }
 
-export async function checkCode(code: string): Promise<ActionResult<void>> {
-  return codeIsValid(code) ? { ok: true, value: undefined } : { ok: false, error: WRONG_CODE };
+export async function checkPublication(code: string, details: PublicationDetails): Promise<ActionResult<void>> {
+  if (!codeIsValid(code)) return { ok: false, error: WRONG_CODE };
+  const checked = validateDetails(details);
+  return typeof checked === "string" ? { ok: false, error: checked } : { ok: true, value: undefined };
 }
 
 export async function requestUploadUrls(
@@ -60,41 +65,6 @@ export async function requestUploadUrls(
   } catch (error) {
     return failure(error);
   }
-}
-
-function validate(input: PublishInput): Omit<Video, "slug"> | string {
-  const title = input.title.trim();
-  if (!title || title.length > 120) return "Le titre doit faire entre 1 et 120 caractères.";
-  if (!isEventSlug(input.event)) return "Choisis un événement de la liste.";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || Number.isNaN(Date.parse(input.date))) {
-    return "La date n'est pas valide.";
-  }
-  const people = [...new Set(input.people)];
-  if (!people.every(isMemberSlug)) return "Un des membres choisis n'existe pas.";
-
-  const isUploadedFile = /^\/videos\/[\w-]+\.(mp4|mov|webm)$/.test(input.src);
-  if (!isUploadedFile) {
-    try {
-      if (parseSource(input.src).type === "local") return "Ce fichier vidéo n'a pas été envoyé par le site.";
-    } catch (error) {
-      return error instanceof Error ? error.message : "Lien non reconnu.";
-    }
-  }
-  if (input.thumbnail && !/^\/miniatures\/[\w-]+\.jpg$/.test(input.thumbnail)) return "Miniature invalide.";
-  if (input.duration && !/^\d{1,2}:\d{2}(:\d{2})?$/.test(input.duration)) return "Durée invalide.";
-  const description = input.description?.trim();
-  if (description && description.length > 500) return "La description dépasse 500 caractères.";
-
-  return {
-    title,
-    src: input.src.trim(),
-    event: input.event,
-    date: input.date,
-    people,
-    duration: input.duration || undefined,
-    thumbnail: input.thumbnail || undefined,
-    description: description || undefined,
-  };
 }
 
 const FREE_TIER_BYTES = 10 * 1024 * 1024 * 1024;
@@ -152,8 +122,11 @@ export async function deleteVideo(code: string, slug: string): Promise<ActionRes
 
 export async function publishVideo(code: string, input: PublishInput): Promise<ActionResult<string>> {
   if (!codeIsValid(code)) return { ok: false, error: WRONG_CODE };
-  const video = validate(input);
-  if (typeof video === "string") return { ok: false, error: video };
+  const video = validatePublication(input);
+  if (typeof video === "string") {
+    await discardUpload([input.src, input.thumbnail]);
+    return { ok: false, error: video };
+  }
 
   try {
     const [videos, views] = await Promise.all([getAllVideos(), getViewCounts()]);
@@ -162,6 +135,25 @@ export async function publishVideo(code: string, input: PublishInput): Promise<A
     const slug = await addToCatalog(video, takenSlugs);
     updateTag(VIDEOS_TAG);
     return { ok: true, value: slug };
+  } catch (error) {
+    await discardUpload([video.src, video.thumbnail]);
+    return failure(error);
+  }
+}
+
+export async function getUnusedFiles(code: string): Promise<ActionResult<UnusedFile[]>> {
+  if (!codeIsValid(code)) return { ok: false, error: WRONG_CODE };
+  try {
+    return { ok: true, value: await findUnusedFiles() };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export async function deleteUnused(code: string, keys: string[]): Promise<ActionResult<string[]>> {
+  if (!codeIsValid(code)) return { ok: false, error: WRONG_CODE };
+  try {
+    return { ok: true, value: await deleteUnusedFiles(keys) };
   } catch (error) {
     return failure(error);
   }

@@ -56,9 +56,9 @@ export async function fetchPublishedVideos(): Promise<Video[]> {
   }
 }
 
-async function readCatalog(): Promise<unknown[]> {
+export async function readCatalog({ mustExist = false } = {}): Promise<unknown[]> {
   const res = await r2Fetch(CATALOG_KEY, { method: "GET" });
-  if (res.status === 404) return [];
+  if (res.status === 404 && !mustExist) return [];
   if (!res.ok) throw new Error(`Lecture du catalogue impossible (R2 a répondu ${res.status}).`);
   const entries: unknown = await res.json();
   if (!Array.isArray(entries)) throw new Error("Le catalogue des vidéos dans R2 est abîmé.");

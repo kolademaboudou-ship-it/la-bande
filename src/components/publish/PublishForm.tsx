@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { events } from "@/data/events";
-import { publishVideo } from "@/app/publier/actions";
+import { checkPublication, publishVideo } from "@/app/publier/actions";
 import { formatSize } from "@/lib/format-size";
 import type { StorageInfo } from "@/lib/publish-types";
 import { sendVideo, type SentVideo } from "@/lib/send-video";
@@ -106,26 +106,29 @@ export default function PublishForm({ initialStorage }: { initialStorage: Storag
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const code = String(form.get("code") ?? "");
+    const details = {
+      title: String(form.get("title") ?? ""),
+      event: String(form.get("event") ?? ""),
+      date: String(form.get("date") ?? ""),
+      people: form.getAll("people").map(String),
+      description: String(form.get("description") ?? ""),
+    };
 
     try {
       let video: SentVideo;
       if (mode === "file") {
         const file = form.get("file");
         if (!(file instanceof File) || file.size === 0) throw new Error("Choisis un fichier vidéo.");
+        setStatus({ kind: "working", message: "Vérification…" });
+        const check = await checkPublication(code, details);
+        if (!check.ok) throw new Error(check.error);
         video = await sendVideo(code, file, (message) => setStatus({ kind: "working", message }));
       } else {
         video = { src: String(form.get("link") ?? "").trim() };
       }
 
       setStatus({ kind: "working", message: "Publication…" });
-      const result = await publishVideo(code, {
-        ...video,
-        title: String(form.get("title") ?? ""),
-        event: String(form.get("event") ?? ""),
-        date: String(form.get("date") ?? ""),
-        people: form.getAll("people").map(String),
-        description: String(form.get("description") ?? ""),
-      });
+      const result = await publishVideo(code, { ...video, ...details });
       if (!result.ok) throw new Error(result.error);
 
       localStorage.setItem(CODE_STORAGE_KEY, code);

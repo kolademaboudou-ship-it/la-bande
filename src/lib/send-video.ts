@@ -1,4 +1,4 @@
-import { checkCode, requestUploadUrls } from "@/app/publier/actions";
+import { requestUploadUrls } from "@/app/publier/actions";
 import { compressVideo, needsCompression } from "./compress";
 import { formatSize } from "./format-size";
 import { MAX_VIDEO_MB, VIDEO_EXTENSIONS } from "./publish-types";
@@ -31,9 +31,6 @@ async function lighten(file: File, onStep: (message: string) => void): Promise<F
 
 export async function sendVideo(code: string, original: File, onStep: (message: string) => void): Promise<SentVideo> {
   onStep("Préparation de l'envoi…");
-  const access = await checkCode(code);
-  if (!access.ok) throw new Error(access.error);
-
   const file = await lighten(original, onStep);
   const type = videoType(file);
   const targets = await requestUploadUrls(code, { type, size: file.size });
