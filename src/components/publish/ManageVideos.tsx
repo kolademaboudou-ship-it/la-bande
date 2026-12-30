@@ -167,7 +167,12 @@ export default function ManageVideos() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted m-0">{videos.length} vidéo{videos.length !== 1 ? "s" : ""} publiée{videos.length !== 1 ? "s" : ""} sur R2</p>
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-sm text-muted m-0">{videos.length} vidéo{videos.length !== 1 ? "s" : ""} publiée{videos.length !== 1 ? "s" : ""} sur R2</p>
+        <a href="/publier" className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-lime text-dark font-bold text-sm no-underline hover:opacity-85">
+          + Nouvelle vidéo
+        </a>
+      </div>
       {videos.length === 0 && (
         <p className="text-muted text-sm">Aucune vidéo publiée pour le moment. Publie ta première vidéo depuis la page de publication.</p>
       )}
