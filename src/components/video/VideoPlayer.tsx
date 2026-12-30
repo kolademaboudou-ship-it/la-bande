@@ -45,7 +45,10 @@ export default function VideoPlayer({
   const tapTimer = useRef<ReturnType<typeof setTimeout>>(null);
   const tapCount = useRef(0);
   const tapSide = useRef<"left" | "right">("left");
+  const wasPlaying = useRef(false);
   const { open: openMini, close: closeMini } = useMiniPlayer();
+  const openMiniRef = useRef(openMini);
+  openMiniRef.current = openMini;
   const thumb = thumbnailUrl(source, customThumbnail);
   const aspect = "aspect-[3/4] lg:aspect-video";
 
@@ -62,12 +65,12 @@ export default function VideoPlayer({
     };
   }, [state, title, eventName, thumb]);
 
-  // Save to mini-player on unmount if playing
+  // Save to mini-player on unmount if was playing
   useEffect(() => {
     return () => {
       const v = videoRef.current;
-      if (v && !v.paused && !v.ended && source.type === "local") {
-        openMini({ slug, title, src: source.path, time: v.currentTime, eventColor, thumbnail: thumb ?? undefined });
+      if (v && wasPlaying.current && source.type === "local") {
+        openMiniRef.current({ slug, title, src: source.path, time: v.currentTime, eventColor, thumbnail: thumb ?? undefined });
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -133,7 +136,9 @@ export default function VideoPlayer({
       const count = tapCount.current;
       tapCount.current = 0;
       if (count === 1) {
-        setControls((c) => { if (!c) scheduleHide(); return !c; });
+        togglePlay();
+        setControls(true);
+        scheduleHide();
       } else if (count >= 2) {
         const v = videoRef.current;
         if (!v) return;
@@ -165,8 +170,8 @@ export default function VideoPlayer({
             poster={thumb ?? undefined}
             onCanPlay={handleCanPlay}
             onTimeUpdate={handleTimeUpdate}
-            onPlay={() => setPaused(false)}
-            onPause={() => setPaused(true)}
+            onPlay={() => { setPaused(false); wasPlaying.current = true; }}
+            onPause={() => { setPaused(true); wasPlaying.current = false; }}
             className={`absolute inset-0 w-full h-full ${fill ? "object-cover" : "object-contain"}`}
           >
             <source src={source.path} />
