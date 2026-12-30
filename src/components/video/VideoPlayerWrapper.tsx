@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { useMiniPlayer } from "@/lib/mini-player";
 import type { VideoSource } from "@/lib/source";
+import type { NextVideo } from "./EndScreen";
 import VideoPlayer from "./VideoPlayer";
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
   eventColor: string;
   eventName: string;
   customThumbnail?: string;
+  nextVideos?: NextVideo[];
 };
 
 function Inner(props: Props) {

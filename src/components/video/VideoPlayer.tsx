@@ -8,6 +8,7 @@ import { trackView } from "@/lib/track-view";
 import { useMiniPlayer } from "@/lib/mini-player";
 import { PlayIcon } from "@/components/ui/Icons";
 import { PauseIcon, FitFillIcon, FullscreenIcon, MinimizeIcon, Spinner } from "./PlayerIcons";
+import EndScreen, { type NextVideo } from "./EndScreen";
 
 function fmt(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -16,7 +17,7 @@ function fmt(seconds: number): string {
 }
 
 export default function VideoPlayer({
-  slug, title, source, eventColor, eventName, customThumbnail, startTime,
+  slug, title, source, eventColor, eventName, customThumbnail, startTime, nextVideos = [],
 }: {
   slug: string;
   title: string;
@@ -25,8 +26,9 @@ export default function VideoPlayer({
   eventName: string;
   customThumbnail?: string;
   startTime?: number;
+  nextVideos?: NextVideo[];
 }) {
-  const [state, setState] = useState<"idle" | "loading" | "playing">(startTime != null ? "loading" : "idle");
+  const [state, setState] = useState<"idle" | "loading" | "playing" | "ended">(startTime != null ? "loading" : "idle");
   const [paused, setPaused] = useState(false);
   const [fill, setFill] = useState(false);
   const [controls, setControls] = useState(false);
@@ -192,6 +194,7 @@ export default function VideoPlayer({
             onTimeUpdate={handleTimeUpdate}
             onPlay={() => { setPaused(false); wasPlaying.current = true; }}
             onPause={() => setPaused(true)}
+            onEnded={() => { wasPlaying.current = false; if (nextVideos.length > 0) setState("ended"); }}
             className={`absolute inset-0 w-full h-full ${fill ? "object-cover" : "object-contain"}`}
           >
             <source src={source.path} />
@@ -205,7 +208,15 @@ export default function VideoPlayer({
             </div>
           )}
 
-          {state === "playing" && (
+          {state === "ended" && (
+            <EndScreen videos={nextVideos} onReplay={() => {
+              const v = videoRef.current;
+              if (v) { v.currentTime = 0; v.play(); }
+              setState("playing");
+            }} />
+          )}
+
+          {(state === "playing" || state === "ended") && (
             <div className={`absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-black/70 to-transparent pt-10 pb-3 px-4 transition-opacity ${controls ? "opacity-100" : "opacity-0 lg:group-hover:opacity-100"}`}
               onMouseEnter={() => setControls(true)}
               onMouseLeave={() => setControls(false)}

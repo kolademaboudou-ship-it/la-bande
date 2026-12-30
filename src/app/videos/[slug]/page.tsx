@@ -76,6 +76,13 @@ export default async function VideoPage({
               eventColor={event.color}
               eventName={event.name}
               customThumbnail={video.thumbnail}
+              nextVideos={related.slice(0, 3).map((v) => ({
+                slug: v.slug,
+                title: v.title,
+                src: v.src,
+                event: v.event,
+                thumbnail: v.thumbnail,
+              }))}
             />
           </div>
 
