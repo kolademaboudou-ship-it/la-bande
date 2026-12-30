@@ -27,6 +27,7 @@ export default function MiniPlayer() {
   useEffect(() => { setPos(null); }, [mini]);
 
   const onPointerDown = useCallback((e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest("button")) return;
     const el = containerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
