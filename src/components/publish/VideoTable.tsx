@@ -99,6 +99,8 @@ export default function VideoTable({ videos, onEdit, onDelete }: {
   const [query, setQuery] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [showDateFilter, setShowDateFilter] = useState(false);
+  const hasDateFilter = !!(dateFrom || dateTo);
   const filtered = videos.filter((v) => {
     if (query) {
       const q = query.toLowerCase();
@@ -116,8 +118,8 @@ export default function VideoTable({ videos, onEdit, onDelete }: {
 
   return (
     <>
-      {/* Recherche + filtre date */}
-      <div className="flex flex-col md:flex-row gap-3">
+      {/* Recherche + bouton filtre date */}
+      <div className="flex gap-3">
         <div className="relative flex-1">
           <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-faint pointer-events-none" width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden="true">
             <circle cx={11} cy={11} r={8} /><path d="m21 21-4.3-4.3" />
@@ -130,16 +132,36 @@ export default function VideoTable({ videos, onEdit, onDelete }: {
             className="w-full min-h-12 pl-11 pr-4 rounded-2xl bg-surface border border-line/50 text-text text-sm font-body outline-none focus:border-text placeholder:text-faint"
           />
         </div>
-        <div className="flex items-center gap-2 text-sm text-muted">
-          <span className="hidden md:inline whitespace-nowrap">Du</span>
-          <input type="date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} className="min-h-12 px-3 rounded-xl bg-surface border border-line/50 text-text text-sm font-body outline-none focus:border-text [-webkit-appearance:none]" />
-          <span className="hidden md:inline whitespace-nowrap">au</span>
-          <input type="date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} className="min-h-12 px-3 rounded-xl bg-surface border border-line/50 text-text text-sm font-body outline-none focus:border-text [-webkit-appearance:none]" />
-          {(dateFrom || dateTo) && (
-            <button type="button" onClick={() => { setDateFrom(""); setDateTo(""); setPage(1); }} className="min-h-9 px-2 rounded-lg bg-transparent text-pink text-xs font-semibold border-0 cursor-pointer font-body" aria-label="Effacer le filtre date">✕</button>
+        <button
+          type="button"
+          onClick={() => setShowDateFilter((v) => !v)}
+          className={`min-h-12 px-4 rounded-2xl border text-sm font-semibold font-body cursor-pointer flex items-center gap-2 whitespace-nowrap ${hasDateFilter ? "bg-hl/15 border-hl/40 text-hl" : "bg-surface border-line/50 text-muted"}`}
+        >
+          <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+            <rect x={3} y={4} width={18} height={18} rx={2} /><path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+          <span className="hidden sm:inline">{hasDateFilter ? "Filtré" : "Date"}</span>
+        </button>
+      </div>
+
+      {/* Panneau filtre date */}
+      {showDateFilter && (
+        <div className="flex flex-wrap items-end gap-3 p-4 rounded-2xl bg-surface border border-line/50">
+          <label className="flex flex-col gap-1 text-xs font-semibold text-muted flex-1 min-w-[140px]">
+            À partir du
+            <input type="date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} className="min-h-11 px-3 rounded-xl bg-bg border border-line text-text text-sm font-body outline-none focus:border-text [-webkit-appearance:none]" />
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-semibold text-muted flex-1 min-w-[140px]">
+            Jusqu&apos;au
+            <input type="date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} className="min-h-11 px-3 rounded-xl bg-bg border border-line text-text text-sm font-body outline-none focus:border-text [-webkit-appearance:none]" />
+          </label>
+          {hasDateFilter && (
+            <button type="button" onClick={() => { setDateFrom(""); setDateTo(""); setPage(1); }} className="min-h-11 px-4 rounded-xl bg-transparent text-pink text-xs font-bold border border-pink/30 cursor-pointer font-body">
+              Effacer
+            </button>
           )}
         </div>
-      </div>
+      )}
 
       {filtered.length === 0 && (query || dateFrom || dateTo) && (
         <p className="text-muted text-sm text-center py-4">Aucun résultat pour ces critères.</p>
