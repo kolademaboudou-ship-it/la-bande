@@ -29,7 +29,7 @@ export default function EndScreen({ videos, onReplay }: { videos: NextVideo[]; o
       setSeconds((s) => {
         if (s <= 1) {
           clearInterval(timerRef.current!);
-          router.push(`/videos/${autoSlug.current}`);
+          router.push(`/videos/${autoSlug.current}?t=0`);
           return 0;
         }
         return s - 1;
@@ -72,7 +72,7 @@ export default function EndScreen({ videos, onReplay }: { videos: NextVideo[]; o
               type="button"
               onClick={() => {
                 cancel();
-                router.push(`/videos/${v.slug}`);
+                router.push(`/videos/${v.slug}?t=0`);
               }}
               className="relative flex-1 max-w-[140px] rounded-2xl overflow-hidden border-0 p-0 cursor-pointer group"
               style={{ outline: isAuto ? `3px solid ${event.color}` : "none" }}
