@@ -6,7 +6,7 @@ import { embedUrl, thumbnailUrl } from "@/lib/source";
 import { trackView } from "@/lib/track-view";
 import { useMiniPlayer } from "@/lib/mini-player";
 import { PlayIcon } from "@/components/ui/Icons";
-import { PauseIcon, PipIcon, FitFillIcon, FullscreenIcon, Spinner } from "./PlayerIcons";
+import { PauseIcon, FitFillIcon, FullscreenIcon, Spinner } from "./PlayerIcons";
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -46,10 +46,13 @@ export default function VideoPlayer({
   const tapCount = useRef(0);
   const tapSide = useRef<"left" | "right">("left");
   const wasPlaying = useRef(false);
+  const timeRef = useRef(0);
   const { open: openMini, close: closeMini } = useMiniPlayer();
   const openMiniRef = useRef(openMini);
   openMiniRef.current = openMini;
   const thumb = thumbnailUrl(source, customThumbnail);
+  const thumbRef = useRef(thumb);
+  thumbRef.current = thumb;
   const aspect = "aspect-[3/4] lg:aspect-video";
 
   useEffect(() => {
@@ -68,9 +71,8 @@ export default function VideoPlayer({
   // Save to mini-player on unmount if was playing
   useEffect(() => {
     return () => {
-      const v = videoRef.current;
-      if (v && wasPlaying.current && source.type === "local") {
-        openMiniRef.current({ slug, title, src: source.path, time: v.currentTime, eventColor, thumbnail: thumb ?? undefined });
+      if (wasPlaying.current && source.type === "local") {
+        openMiniRef.current({ slug, title, src: source.path, time: timeRef.current, eventColor, thumbnail: thumbRef.current ?? undefined });
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -95,6 +97,7 @@ export default function VideoPlayer({
   function handleTimeUpdate() {
     const v = videoRef.current;
     if (!v || !v.duration) return;
+    timeRef.current = v.currentTime;
     setProgress((v.currentTime / v.duration) * 100);
     setCurrentTime(v.currentTime);
     setDuration(v.duration);
@@ -109,13 +112,6 @@ export default function VideoPlayer({
     const rect = e.currentTarget.getBoundingClientRect();
     const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     v.currentTime = percent * v.duration;
-  }
-
-  function togglePip() {
-    const v = videoRef.current;
-    if (!v) return;
-    if (document.pictureInPictureElement) document.exitPictureInPicture();
-    else if (v.requestPictureInPicture) v.requestPictureInPicture();
   }
 
   function togglePlay() {
@@ -215,9 +211,6 @@ export default function VideoPlayer({
                 <div className="flex items-center gap-3">
                   <button type="button" onClick={() => setFill((f) => !f)} className="bg-transparent border-0 text-white cursor-pointer p-0" aria-label={fill ? "Ajuster" : "Remplir"}>
                     <FitFillIcon fill={fill} />
-                  </button>
-                  <button type="button" onClick={togglePip} className="bg-transparent border-0 text-white cursor-pointer p-0 hidden lg:block" aria-label="Mini-lecteur">
-                    <PipIcon />
                   </button>
                   <button type="button" onClick={() => videoRef.current?.requestFullscreen()} className="bg-transparent border-0 text-white cursor-pointer p-0" aria-label="Plein écran">
                     <FullscreenIcon />
