@@ -14,6 +14,7 @@ function r2() {
       secretAccessKey: R2_SECRET_ACCESS_KEY,
       service: "s3",
       region: "auto",
+      retries: 4,
     }),
     bucketUrl: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${R2_BUCKET}`,
   };
@@ -41,7 +42,7 @@ export async function deleteR2Object(key: string): Promise<void> {
   if (!res.ok && res.status !== 404) throw new Error(`Suppression R2 impossible (${res.status}).`);
 }
 
-export type R2Object = { key: string; size: number };
+export type R2Object = { key: string; size: number; lastModified: string };
 
 export async function listObjects(prefix = ""): Promise<R2Object[]> {
   const { client, bucketUrl } = r2();
@@ -60,7 +61,12 @@ export async function listObjects(prefix = ""): Promise<R2Object[]> {
 
     for (const [, entry] of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
       const key = entry.match(/<Key>(.*?)<\/Key>/)?.[1];
-      if (key) objects.push({ key, size: Number(entry.match(/<Size>(\d+)<\/Size>/)?.[1] ?? 0) });
+      if (!key) continue;
+      objects.push({
+        key,
+        size: Number(entry.match(/<Size>(\d+)<\/Size>/)?.[1] ?? 0),
+        lastModified: entry.match(/<LastModified>(.*?)<\/LastModified>/)?.[1] ?? "",
+      });
     }
     continuationToken = xml.match(/<NextContinuationToken>(.+?)<\/NextContinuationToken>/)?.[1];
   } while (continuationToken);
