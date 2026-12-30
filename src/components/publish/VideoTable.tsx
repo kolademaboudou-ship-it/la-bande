@@ -80,18 +80,45 @@ export default function VideoTable({ videos, onEdit, onDelete }: {
   onDelete: (v: Video) => void;
 }) {
   const [page, setPage] = useState(1);
-  const totalPages = Math.ceil(videos.length / PER_PAGE);
-  const slice = videos.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const [query, setQuery] = useState("");
+  const filtered = query
+    ? videos.filter((v) => {
+        const q = query.toLowerCase();
+        return v.title.toLowerCase().includes(q) || eventName(v.event).toLowerCase().includes(q) || memberNames(v.people).toLowerCase().includes(q);
+      })
+    : videos;
+  const totalPages = Math.ceil(filtered.length / PER_PAGE);
+  const safePage = Math.min(page, totalPages || 1);
+  const slice = filtered.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
 
   if (videos.length === 0) return null;
 
   return (
     <>
+      {/* Recherche */}
+      <div className="relative">
+        <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-faint pointer-events-none" width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden="true">
+          <circle cx={11} cy={11} r={8} /><path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => { setQuery(e.target.value); setPage(1); }}
+          placeholder="Rechercher par titre, événement ou personne…"
+          className="w-full min-h-12 pl-11 pr-4 rounded-2xl bg-surface border border-line/50 text-text text-sm font-body outline-none focus:border-text placeholder:text-faint"
+        />
+      </div>
+
+      {filtered.length === 0 && query && (
+        <p className="text-muted text-sm text-center py-4">Aucun résultat pour « {query} »</p>
+      )}
+
       {/* Desktop : tableau */}
-      <div className="hidden md:block rounded-[22px] bg-surface border border-line/50 overflow-hidden">
+      {filtered.length > 0 && (
+      <div className="hidden md:block rounded-[22px] bg-surface border border-line/50 overflow-auto max-h-[70vh]">
         <table className="w-full text-sm border-collapse">
-          <thead>
-            <tr className="text-left text-xs font-bold tracking-[1px] uppercase text-faint border-b border-line/50">
+          <thead className="sticky top-0 bg-surface z-10">
+            <tr className="text-left text-xs font-bold tracking-[1px] uppercase text-faint border-b-2 border-line/50">
               <th className="p-4 w-16" />
               <th className="p-4">Titre</th>
               <th className="p-4">Événement</th>
@@ -123,8 +150,10 @@ export default function VideoTable({ videos, onEdit, onDelete }: {
           </tbody>
         </table>
       </div>
+      )}
 
       {/* Mobile : cartes */}
+      {filtered.length > 0 && (
       <div className="md:hidden flex flex-col gap-3">
         {slice.map((v) => (
           <div key={v.slug} className="flex flex-col gap-3 p-4 rounded-[22px] bg-surface border border-line/50">
@@ -142,8 +171,9 @@ export default function VideoTable({ videos, onEdit, onDelete }: {
           </div>
         ))}
       </div>
+      )}
 
-      <Pagination page={page} total={totalPages} onChange={setPage} />
+      <Pagination page={safePage} total={totalPages} onChange={setPage} />
     </>
   );
 }
