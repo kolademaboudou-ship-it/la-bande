@@ -21,7 +21,7 @@ Le site tourne sur [http://localhost:3000](http://localhost:3000).
 
 1. Va sur la page **Publier** (en haut du site).
 2. Tape le **code de la bande** (il est dans le groupe WhatsApp ; le site s'en souvient ensuite sur ton téléphone).
-3. Envoie un fichier vidéo (MP4, MOV ou WebM, 200 Mo maximum) **ou** colle un lien TikTok/YouTube complet.
+3. Envoie un fichier vidéo (MP4, MOV ou WebM) **ou** colle un lien TikTok/YouTube complet. Au-delà de 15 Mo, la vidéo est compressée dans ton navigateur avant l'envoi (720p, environ 20 Mo par minute) : garde la page ouverte. Le fichier envoyé ne peut pas dépasser 200 Mo.
 4. Remplis le titre, l'événement, la date et les personnes, puis **Publier la vidéo**.
 
 La vidéo apparaît tout de suite sur le site. La miniature et la durée sont calculées automatiquement à partir du fichier.
