@@ -28,7 +28,7 @@ export default function VideoPlayer({
   startTime?: number;
   nextVideos?: NextVideo[];
 }) {
-  const [state, setState] = useState<"idle" | "loading" | "playing" | "ended">("loading");
+  const [state, setState] = useState<"idle" | "loading" | "playing" | "ended">(startTime != null ? "loading" : "idle");
   const [paused, setPaused] = useState(false);
   const [fill, setFill] = useState(false);
   const [controls, setControls] = useState(false);
@@ -67,8 +67,10 @@ export default function VideoPlayer({
   }, [state, title, eventName, thumb]);
 
   useEffect(() => {
-    closeMini();
-    trackView("videos", slug);
+    if (startTime != null) {
+      closeMini();
+      trackView("videos", slug);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
