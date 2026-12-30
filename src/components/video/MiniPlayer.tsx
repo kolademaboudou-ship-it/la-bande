@@ -12,6 +12,7 @@ export default function MiniPlayer() {
   const router = useRouter();
   const [paused, setPaused] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [time, setTime] = useState("");
 
   useEffect(() => {
     const v = videoRef.current;
@@ -24,6 +25,9 @@ export default function MiniPlayer() {
     const v = videoRef.current;
     if (!v || !v.duration) return;
     setProgress((v.currentTime / v.duration) * 100);
+    const m = Math.floor(v.currentTime / 60);
+    const s = Math.floor(v.currentTime % 60);
+    setTime(`${m}:${s.toString().padStart(2, "0")}`);
   }
 
   if (!mini) return null;
@@ -42,20 +46,23 @@ export default function MiniPlayer() {
   }
 
   return (
-    <div className="fixed bottom-[70px] md:bottom-6 right-4 z-50 rounded-2xl overflow-hidden shadow-2xl bg-dark/95 backdrop-blur-md border border-line/30 w-[360px] max-w-[calc(100vw-2rem)]">
-      {/* Barre de progression en haut */}
-      <div className="h-[3px] bg-white/10">
-        <div className="h-full transition-all" style={{ width: `${progress}%`, background: mini.eventColor }} />
+    <div className="fixed bottom-[70px] md:bottom-6 right-4 z-50 w-[380px] max-w-[calc(100vw-2rem)] rounded-2xl overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.5)] border border-white/10">
+      {/* Barre de progression cliquable en haut */}
+      <div className="h-1 bg-white/5 cursor-pointer" onClick={(e) => {
+        const v = videoRef.current;
+        if (!v || !v.duration) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        v.currentTime = ((e.clientX - rect.left) / rect.width) * v.duration;
+      }}>
+        <div className="h-full transition-[width] duration-200" style={{ width: `${progress}%`, background: mini.eventColor }} />
       </div>
 
-      <div className="flex items-center gap-0">
-        {/* Miniature vidéo */}
-        <button type="button" onClick={goToVideo} className="relative w-[100px] h-[72px] flex-none bg-black border-0 p-0 cursor-pointer overflow-hidden">
-          {mini.thumbnail ? (
+      <div className="flex items-center bg-[#1a1424]/95 backdrop-blur-xl">
+        {/* Miniature cliquable */}
+        <button type="button" onClick={goToVideo} className="relative w-24 h-16 flex-none bg-black border-0 p-0 cursor-pointer overflow-hidden">
+          {mini.thumbnail && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={mini.thumbnail} alt="" className="absolute inset-0 w-full h-full object-cover" />
-          ) : (
-            <div className="absolute inset-0" style={{ background: mini.eventColor }} />
+            <img src={mini.thumbnail} alt="" className="absolute inset-0 w-full h-full object-cover opacity-40" />
           )}
           <video
             ref={videoRef}
@@ -70,30 +77,22 @@ export default function MiniPlayer() {
           </video>
         </button>
 
-        {/* Titre */}
-        <div className="flex-1 min-w-0 px-3 py-2 cursor-pointer" onClick={goToVideo}>
+        {/* Infos */}
+        <div className="flex-1 min-w-0 px-3 cursor-pointer" onClick={goToVideo}>
           <p className="m-0 text-white text-[13px] font-bold truncate leading-tight">{mini.title}</p>
-          <p className="m-0 text-[11px] text-white/40 truncate mt-0.5">La Bande</p>
+          <p className="m-0 text-[11px] text-white/35 mt-0.5 tabular-nums">{time || "0:00"}</p>
         </div>
 
         {/* Contrôles */}
-        <div className="flex items-center gap-0 pr-2 flex-none">
-          <button type="button" onClick={toggle} className="bg-transparent border-0 text-white cursor-pointer w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/10" aria-label={paused ? "Lire" : "Pause"}>
-            {paused ? <PlayIcon size={20} /> : <PauseIcon />}
-          </button>
-          <button type="button" onClick={close} className="bg-transparent border-0 text-white/40 cursor-pointer w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/10 hover:text-white" aria-label="Fermer">
-            <CloseIcon />
-          </button>
-        </div>
+        <button type="button" onClick={toggle} className="bg-transparent border-0 text-white cursor-pointer w-11 h-11 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors" aria-label={paused ? "Lire" : "Pause"}>
+          {paused ? <PlayIcon size={22} /> : <PauseIcon />}
+        </button>
+        <button type="button" onClick={close} className="bg-transparent border-0 text-white/30 cursor-pointer w-11 h-11 flex items-center justify-center rounded-full hover:bg-white/10 hover:text-white transition-colors mr-1" aria-label="Fermer">
+          <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
       </div>
     </div>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden="true">
-      <path d="M18 6L6 18M6 6l12 12" />
-    </svg>
   );
 }

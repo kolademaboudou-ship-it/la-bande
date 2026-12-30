@@ -39,6 +39,15 @@ export function FullscreenIcon() {
   );
 }
 
+export function MinimizeIcon() {
+  return (
+    <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="4 14 10 14 10 20" />
+      <line x1={21} y1={3} x2={10} y2={14} />
+    </svg>
+  );
+}
+
 export function Spinner() {
   return (
     <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-dark/80">

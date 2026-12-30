@@ -1,12 +1,13 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import type { VideoSource } from "@/lib/source";
 import { embedUrl, thumbnailUrl } from "@/lib/source";
 import { trackView } from "@/lib/track-view";
 import { useMiniPlayer } from "@/lib/mini-player";
 import { PlayIcon } from "@/components/ui/Icons";
-import { PauseIcon, FitFillIcon, FullscreenIcon, Spinner } from "./PlayerIcons";
+import { PauseIcon, FitFillIcon, FullscreenIcon, MinimizeIcon, Spinner } from "./PlayerIcons";
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -47,6 +48,7 @@ export default function VideoPlayer({
   const tapSide = useRef<"left" | "right">("left");
   const wasPlaying = useRef(false);
   const timeRef = useRef(0);
+  const router = useRouter();
   const { open: openMini, close: closeMini } = useMiniPlayer();
   const openMiniRef = useRef(openMini);
   openMiniRef.current = openMini;
@@ -112,6 +114,13 @@ export default function VideoPlayer({
     const rect = e.currentTarget.getBoundingClientRect();
     const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     v.currentTime = percent * v.duration;
+  }
+
+  function minimize() {
+    if (source.type !== "local") return;
+    wasPlaying.current = false;
+    openMini({ slug, title, src: source.path, time: timeRef.current, eventColor, thumbnail: thumb ?? undefined });
+    router.push("/videos");
   }
 
   function togglePlay() {
@@ -211,6 +220,9 @@ export default function VideoPlayer({
                 <div className="flex items-center gap-3">
                   <button type="button" onClick={() => setFill((f) => !f)} className="bg-transparent border-0 text-white cursor-pointer p-0" aria-label={fill ? "Ajuster" : "Remplir"}>
                     <FitFillIcon fill={fill} />
+                  </button>
+                  <button type="button" onClick={minimize} className="bg-transparent border-0 text-white cursor-pointer p-0" aria-label="Réduire">
+                    <MinimizeIcon />
                   </button>
                   <button type="button" onClick={() => videoRef.current?.requestFullscreen()} className="bg-transparent border-0 text-white cursor-pointer p-0" aria-label="Plein écran">
                     <FullscreenIcon />
