@@ -89,6 +89,7 @@ export default function VideoPlayer({
     const v = videoRef.current;
     if (startTime && v) {
       v.currentTime = startTime;
+      v.play().catch(() => {});
     }
     setState("playing");
   }
@@ -174,7 +175,7 @@ export default function VideoPlayer({
           <video
             ref={videoRef}
             playsInline
-            autoPlay
+            autoPlay={!startTime}
             preload="auto"
             poster={thumb ?? undefined}
             onCanPlay={handleCanPlay}
