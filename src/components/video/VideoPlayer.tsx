@@ -64,16 +64,6 @@ export default function VideoPlayer({
     };
   }, [state, title, eventName, thumb]);
 
-  // Auto-play when coming from mini-player
-  useEffect(() => {
-    if (startTime && state === "idle") {
-      closeMini();
-      setState("loading");
-      trackView("videos", slug);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   // Save to mini-player on unmount if was playing
   useEffect(() => {
     return () => {
