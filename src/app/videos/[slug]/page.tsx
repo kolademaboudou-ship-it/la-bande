@@ -3,11 +3,14 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getEvent, getMember, formatDate } from "@/lib/queries";
 import { getAllVideos, getVideo, relatedVideos } from "@/lib/videos";
+import { getViewCounts } from "@/lib/views";
+import { viewsOf } from "@/lib/track-view";
 import { parseSource, sourceLabel, externalUrl, thumbnailUrl } from "@/lib/source";
 import { site } from "@/data/site";
 import VideoPlayer from "@/components/video/VideoPlayer";
 import ShareButton from "@/components/video/ShareButton";
 import VideoCard from "@/components/videos/VideoCard";
+import ViewCount from "@/components/ui/ViewCount";
 import { ArrowLeftIcon, WhatsAppIcon } from "@/components/ui/Icons";
 
 export async function generateStaticParams() {
@@ -46,7 +49,8 @@ export default async function VideoPage({
   const source = parseSource(video.src);
   const label = sourceLabel(source.type);
   const extUrl = externalUrl(video.src, source);
-  const related = await relatedVideos(video, 4);
+  const [related, views] = await Promise.all([relatedVideos(video, 4), getViewCounts()]);
+  const videoViews = viewsOf(views, "videos", video.slug);
   const people = video.people.map((s) => getMember(s));
 
   return (
@@ -64,6 +68,7 @@ export default async function VideoPage({
           {/* Player */}
           <div className="w-full md:flex-[0_1_520px] min-w-0">
             <VideoPlayer
+              slug={video.slug}
               source={source}
               eventColor={event.color}
               eventName={event.name}
@@ -90,6 +95,11 @@ export default async function VideoPage({
                 <span className="px-[14px] py-2 rounded-full text-sm font-semibold border-2 border-line">
                   {formatDate(video.date)}
                 </span>
+                {videoViews !== undefined && (
+                  <span className="px-[14px] py-2 rounded-full text-sm font-semibold border-2 border-line">
+                    <ViewCount views={videoViews} />
+                  </span>
+                )}
               </div>
               <h1 className="m-0 font-heading font-black text-[clamp(28px,4.4vw,60px)] leading-none tracking-tight md:tracking-[-2px] uppercase">
                 {video.title}
@@ -165,7 +175,7 @@ export default async function VideoPage({
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5 md:gap-6">
             {related.map((v) => (
-              <VideoCard key={v.slug} video={v} />
+              <VideoCard key={v.slug} video={v} views={viewsOf(views, "videos", v.slug)} />
             ))}
           </div>
         </section>

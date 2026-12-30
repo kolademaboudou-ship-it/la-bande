@@ -1,15 +1,19 @@
 "use client";
 
+import { useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import type { Video } from "@/data/types";
 import { events, type EventSlug } from "@/data/events";
 import { members, type MemberSlug } from "@/data/members";
 import { filterVideos } from "@/lib/filters";
+import { trackView, viewsOf } from "@/lib/track-view";
+import type { ViewCounts } from "@/lib/view-types";
 import { SearchIcon } from "@/components/ui/Icons";
+import ViewCount from "@/components/ui/ViewCount";
 import VideoCard from "./VideoCard";
 import VideosWhatsApp from "./VideosWhatsApp";
 
-export default function VideosContent({ videos }: { videos: Video[] }) {
+export default function VideosContent({ videos, views }: { videos: Video[]; views: ViewCounts | null }) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -19,6 +23,12 @@ export default function VideosContent({ videos }: { videos: Video[] }) {
 
   const filtered = filterVideos(videos, eventSlug, memberSlug, q);
   const event = eventSlug ? events.find((e) => e.slug === eventSlug) : null;
+  const openedEvent = event?.slug;
+  const eventViews = openedEvent && viewsOf(views, "evenements", openedEvent);
+
+  useEffect(() => {
+    if (openedEvent) trackView("evenements", openedEvent);
+  }, [openedEvent]);
 
   function setParam(key: string, value: string | null) {
     const params = new URLSearchParams(searchParams.toString());
@@ -55,7 +65,8 @@ export default function VideosContent({ videos }: { videos: Video[] }) {
               className="flex-1 min-w-0 bg-transparent border-0 outline-none text-text font-medium text-base font-body"
             />
           </label>
-          <div className="text-muted text-base font-semibold">
+          <div className="flex items-center gap-4 text-muted text-base font-semibold">
+            {typeof eventViews === "number" && <ViewCount views={eventViews} />}
             {filtered.length} {filtered.length > 1 ? "vidéos" : "vidéo"}
           </div>
         </div>
@@ -106,7 +117,7 @@ export default function VideosContent({ videos }: { videos: Video[] }) {
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5 md:gap-x-6 md:gap-y-8">
             {filtered.map((v) => (
-              <VideoCard key={v.slug} video={v} />
+              <VideoCard key={v.slug} video={v} views={viewsOf(views, "videos", v.slug)} />
             ))}
           </div>
         )}

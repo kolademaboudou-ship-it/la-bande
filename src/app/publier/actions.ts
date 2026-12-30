@@ -6,6 +6,7 @@ import type { Video } from "@/data/types";
 import { addToCatalog, updateInCatalog, deleteFromCatalog, fetchPublishedVideos, isEventSlug, isMemberSlug, VIDEOS_TAG } from "@/lib/catalog";
 import { createUploadUrl, getBucketUsage, deleteR2Object } from "@/lib/r2";
 import { getAllVideos } from "@/lib/videos";
+import { getViewCounts } from "@/lib/views";
 import { parseSource } from "@/lib/source";
 import {
   MAX_VIDEO_MB,
@@ -151,7 +152,9 @@ export async function publishVideo(code: string, input: PublishInput): Promise<A
   if (typeof video === "string") return { ok: false, error: video };
 
   try {
-    const takenSlugs = new Set((await getAllVideos()).map((v) => v.slug));
+    const [videos, views] = await Promise.all([getAllVideos(), getViewCounts()]);
+    // Une adresse déjà vue n'est pas réutilisée : la nouvelle vidéo hériterait des vues de l'ancienne.
+    const takenSlugs = new Set([...videos.map((v) => v.slug), ...Object.keys(views?.videos ?? {})]);
     const slug = await addToCatalog(video, takenSlugs);
     updateTag(VIDEOS_TAG);
     return { ok: true, value: slug };

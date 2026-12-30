@@ -30,6 +30,13 @@ Tout est stocké dans Cloudflare R2 (bucket `la-bande-media`) : les fichiers dan
 
 Pour retirer une vidéo publiée : dans Cloudflare, télécharge `donnees/videos.json`, supprime le bloc de la vidéo, puis renvoie le fichier au même endroit (et supprime son fichier dans `videos/` si besoin). Le site se met à jour dans l'heure.
 
+## Comment les vues sont comptées
+
+- Une vidéo gagne une vue quand on lance la lecture. Un événement gagne une vue quand on ouvre sa page ou qu'on lance une de ses vidéos.
+- Chaque visiteur reçoit un numéro anonyme dans un cookie gardé un an : il ne compte qu'une fois par contenu. Un autre appareil, un autre navigateur ou des cookies effacés comptent comme un nouveau visiteur.
+- Les vues sont rangées dans R2, dans `vues/` : une petite marque par visiteur et par contenu. Ne supprime pas ce dossier, les compteurs repartiraient de zéro.
+- Les chiffres affichés se mettent à jour toutes les 5 minutes environ.
+
 ## Ajouter une vidéo par lien (dans le code)
 
 1. Ouvre le fichier de l'événement dans `src/data/videos/` (par exemple `vodun-days.ts`).

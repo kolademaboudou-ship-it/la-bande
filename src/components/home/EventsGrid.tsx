@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { events } from "@/data/events";
 import { videoCounts } from "@/lib/videos";
+import { getViewCounts } from "@/lib/views";
+import { viewsOf } from "@/lib/track-view";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import FadeIn from "@/components/ui/FadeIn";
+import ViewCount from "@/components/ui/ViewCount";
 
 export default async function EventsGrid() {
-  const counts = await videoCounts();
+  const [counts, views] = await Promise.all([videoCounts(), getViewCounts()]);
 
   return (
     <section id="evenements" className="max-w-[1280px] mx-auto px-5 md:px-8 pt-16 md:pt-[120px] pb-4 md:pb-10">
@@ -22,7 +25,7 @@ export default async function EventsGrid() {
       {/* Mobile: horizontal scroll */}
       <div className="md:hidden hide-scrollbar flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory">
         {events.map((e) => (
-          <EventCard key={e.slug} event={e} count={counts.get(e.slug) ?? 0} className="flex-none w-[220px] min-h-[160px] snap-start" />
+          <EventCard key={e.slug} event={e} count={counts.get(e.slug) ?? 0} views={viewsOf(views, "evenements", e.slug)} className="flex-none w-[220px] min-h-[160px] snap-start" />
         ))}
       </div>
 
@@ -30,7 +33,7 @@ export default async function EventsGrid() {
       <div className="hidden md:grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
         {events.map((e, i) => (
           <FadeIn key={e.slug} delay={i * 80}>
-            <EventCard event={e} count={counts.get(e.slug) ?? 0} className="min-h-[210px]" />
+            <EventCard event={e} count={counts.get(e.slug) ?? 0} views={viewsOf(views, "evenements", e.slug)} className="min-h-[210px]" />
           </FadeIn>
         ))}
       </div>
@@ -41,10 +44,12 @@ export default async function EventsGrid() {
 function EventCard({
   event,
   count,
+  views,
   className = "",
 }: {
   event: (typeof events)[number];
   count: number;
+  views?: number;
   className?: string;
 }) {
   const kindLabel = event.kind === "evenement" ? "Événement" : "Entre nous";
@@ -64,6 +69,12 @@ function EventCard({
         </div>
         <div className="mt-2 md:mt-3 flex items-center gap-2 font-bold text-sm md:text-base">
           {count} {count > 1 ? "vidéos" : "vidéo"}
+          {views !== undefined && (
+            <>
+              <span aria-hidden="true">·</span>
+              <ViewCount views={views} />
+            </>
+          )}
           <ArrowRightIcon />
         </div>
       </div>
