@@ -101,7 +101,7 @@ export default function CommentForm({ slug, onPosted }: { slug: string; onPosted
           placeholder="Ajouter un commentaire…"
           maxLength={1000}
           rows={3}
-          className="w-full resize-none px-4 py-3 rounded-2xl bg-bg border border-line text-text text-sm font-body placeholder:text-faint resize-y"
+          className="w-full resize-none px-4 py-3 rounded-2xl bg-bg border border-line text-text text-sm font-body placeholder:text-faint"
         />
         <button
           type="submit"
