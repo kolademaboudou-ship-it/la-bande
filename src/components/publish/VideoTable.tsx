@@ -6,7 +6,7 @@ import { events } from "@/data/events";
 import { members } from "@/data/members";
 import { parseSource, thumbnailUrl } from "@/lib/source";
 
-const PER_PAGE = 10;
+const PAGE_OPTIONS = [10, 25, 50] as const;
 
 function eventName(slug: string) {
   return events.find((e) => e.slug === slug)?.name ?? slug;
@@ -41,7 +41,7 @@ function Thumb({ video }: { video: Video }) {
 
 function Actions({ video, onEdit, onDelete }: { video: Video; onEdit: () => void; onDelete: () => void }) {
   return (
-    <div className="flex gap-2 flex-none">
+    <div className="flex gap-2 flex-none justify-end">
       <a href={`/videos/${video.slug}`} className="min-h-9 px-3 rounded-full bg-transparent text-text font-semibold text-xs border-2 border-line no-underline inline-flex items-center cursor-pointer font-body hover:opacity-85">
         Voir
       </a>
@@ -55,21 +55,36 @@ function Actions({ video, onEdit, onDelete }: { video: Video; onEdit: () => void
   );
 }
 
-function Pagination({ page, total, onChange }: { page: number; total: number; onChange: (p: number) => void }) {
-  if (total <= 1) return null;
+function Pagination({ page, total, count, perPage, onPage, onPerPage }: {
+  page: number; total: number; count: number; perPage: number;
+  onPage: (p: number) => void; onPerPage: (n: number) => void;
+}) {
+  if (count === 0) return null;
+  const from = (page - 1) * perPage + 1;
+  const to = Math.min(page * perPage, count);
   return (
-    <div className="flex items-center justify-center gap-2 pt-2">
-      <button type="button" disabled={page <= 1} onClick={() => onChange(page - 1)} className="min-h-10 px-4 rounded-full bg-surface2 text-text text-sm font-semibold border-0 cursor-pointer font-body disabled:opacity-30">
-        ←
-      </button>
-      {Array.from({ length: total }, (_, i) => (
-        <button key={i} type="button" onClick={() => onChange(i + 1)} className={`min-h-10 w-10 rounded-full text-sm font-bold border-0 cursor-pointer font-body ${page === i + 1 ? "bg-lime text-dark" : "bg-surface2 text-text"}`}>
-          {i + 1}
+    <div className="flex flex-wrap items-center justify-between gap-3 px-1 pt-2 text-sm text-muted">
+      <div className="flex items-center gap-3">
+        <span className="font-bold text-text">{from}–{to}</span> sur {count}
+        <span className="text-faint">·</span>
+        <span className="flex items-center gap-1.5">
+          Lignes par page
+          <select value={perPage} onChange={(e) => onPerPage(Number(e.target.value))} className="min-h-9 px-2 pr-6 rounded-lg bg-surface2 border border-line/50 text-text text-sm font-body cursor-pointer outline-none">
+            {PAGE_OPTIONS.map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </span>
+      </div>
+      <div className="flex items-center gap-1">
+        <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} className="min-h-9 px-3 rounded-lg bg-transparent text-text text-sm font-semibold border-0 cursor-pointer font-body disabled:opacity-30 hover:bg-surface2">
+          ‹ Précédent
         </button>
-      ))}
-      <button type="button" disabled={page >= total} onClick={() => onChange(page + 1)} className="min-h-10 px-4 rounded-full bg-surface2 text-text text-sm font-semibold border-0 cursor-pointer font-body disabled:opacity-30">
-        →
-      </button>
+        <span className="min-h-9 w-9 rounded-lg bg-surface2 border border-line/50 text-text text-sm font-bold inline-flex items-center justify-center">
+          {page}
+        </span>
+        <button type="button" disabled={page >= total} onClick={() => onPage(page + 1)} className="min-h-9 px-3 rounded-lg bg-transparent text-text text-sm font-semibold border-0 cursor-pointer font-body disabled:opacity-30 hover:bg-surface2">
+          Suivant ›
+        </button>
+      </div>
     </div>
   );
 }
@@ -80,6 +95,7 @@ export default function VideoTable({ videos, onEdit, onDelete }: {
   onDelete: (v: Video) => void;
 }) {
   const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState<number>(PAGE_OPTIONS[0]);
   const [query, setQuery] = useState("");
   const filtered = query
     ? videos.filter((v) => {
@@ -87,9 +103,9 @@ export default function VideoTable({ videos, onEdit, onDelete }: {
         return v.title.toLowerCase().includes(q) || eventName(v.event).toLowerCase().includes(q) || memberNames(v.people).toLowerCase().includes(q);
       })
     : videos;
-  const totalPages = Math.ceil(filtered.length / PER_PAGE);
+  const totalPages = Math.ceil(filtered.length / perPage);
   const safePage = Math.min(page, totalPages || 1);
-  const slice = filtered.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
+  const slice = filtered.slice((safePage - 1) * perPage, safePage * perPage);
 
   if (videos.length === 0) return null;
 
@@ -173,7 +189,7 @@ export default function VideoTable({ videos, onEdit, onDelete }: {
       </div>
       )}
 
-      <Pagination page={safePage} total={totalPages} onChange={setPage} />
+      <Pagination page={safePage} total={totalPages} count={filtered.length} perPage={perPage} onPage={setPage} onPerPage={(n) => { setPerPage(n); setPage(1); }} />
     </>
   );
 }
