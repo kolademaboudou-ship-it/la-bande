@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readComments, addComment, deleteComment } from "@/lib/comments";
+import { readComments, addComment, deleteComment, updatePseudoInComments } from "@/lib/comments";
 
 export async function GET(req: NextRequest) {
   const slug = req.nextUrl.searchParams.get("slug");
@@ -31,6 +31,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(comments);
   } catch {
     return NextResponse.json({ error: "Erreur d'écriture, réessaie." }, { status: 503 });
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  const { slug, visitorId, pseudo } = await req.json();
+  if (!slug || !visitorId || !pseudo?.trim()) {
+    return NextResponse.json({ error: "Champs manquants" }, { status: 400 });
+  }
+  try {
+    const comments = await updatePseudoInComments(slug, visitorId, pseudo.trim().slice(0, 30));
+    return NextResponse.json(comments);
+  } catch {
+    return NextResponse.json({ error: "Erreur de mise à jour, réessaie." }, { status: 503 });
   }
 }
 

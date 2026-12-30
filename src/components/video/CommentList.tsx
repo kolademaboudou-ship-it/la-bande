@@ -73,7 +73,7 @@ export default function CommentList({
                 </button>
               )}
             </div>
-            <p className="m-0 text-sm text-text leading-relaxed break-words">{c.text}</p>
+            <p className="m-0 text-sm text-text leading-relaxed break-words whitespace-pre-wrap">{c.text}</p>
           </div>
         </div>
       ))}

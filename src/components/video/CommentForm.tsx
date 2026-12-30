@@ -42,12 +42,18 @@ export default function CommentForm({ slug, onPosted }: { slug: string; onPosted
     }
   }
 
-  function savePseudo() {
+  async function savePseudo() {
     if (!pseudoDraft.trim() || !visitor) return;
     const newPseudo = pseudoDraft.trim().slice(0, 30);
     updatePseudo(newPseudo);
     setVisitor({ ...visitor, pseudo: newPseudo });
     setEditingPseudo(false);
+    await fetch("/api/commentaires", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug, visitorId: visitor.id, pseudo: newPseudo }),
+    });
+    onPosted();
   }
 
   return (
@@ -88,19 +94,19 @@ export default function CommentForm({ slug, onPosted }: { slug: string; onPosted
         )}
       </div>
 
-      <div className="flex gap-2">
-        <input
-          type="text"
+      <div className="flex flex-col gap-2">
+        <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Ajouter un commentaire…"
           maxLength={1000}
-          className="flex-1 min-w-0 px-4 py-3 rounded-full bg-bg border border-line text-text text-sm font-body placeholder:text-faint"
+          rows={3}
+          className="w-full resize-none px-4 py-3 rounded-2xl bg-bg border border-line text-text text-sm font-body placeholder:text-faint resize-y"
         />
         <button
           type="submit"
           disabled={!text.trim() || sending}
-          className="px-5 py-3 rounded-full bg-hl text-dark text-sm font-bold border-0 cursor-pointer disabled:opacity-40"
+          className="self-end px-5 py-3 rounded-full bg-hl text-dark text-sm font-bold border-0 cursor-pointer disabled:opacity-40"
         >
           {sending ? "…" : "Envoyer"}
         </button>

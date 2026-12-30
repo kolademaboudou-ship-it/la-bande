@@ -72,6 +72,30 @@ export async function addComment(slug: string, comment: Comment): Promise<Commen
   throw new Error("Impossible d'écrire le commentaire, réessaie.");
 }
 
+export async function updatePseudoInComments(slug: string, visitorId: string, newPseudo: string): Promise<Comment[]> {
+  for (let i = 0; i < MAX_RETRIES; i++) {
+    const locked = await acquireLock(slug);
+    if (locked) {
+      try {
+        const comments = await readComments(slug);
+        for (const c of comments) {
+          if (c.visitorId === visitorId) c.pseudo = newPseudo;
+        }
+        await r2Fetch(commentsKey(slug), {
+          method: "PUT",
+          body: JSON.stringify(comments),
+          headers: { "Content-Type": "application/json" },
+        });
+        return comments;
+      } finally {
+        await releaseLock(slug);
+      }
+    }
+    await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
+  }
+  throw new Error("Impossible de mettre à jour le pseudo, réessaie.");
+}
+
 export async function deleteComment(slug: string, commentId: string, visitorId: string): Promise<Comment[]> {
   for (let i = 0; i < MAX_RETRIES; i++) {
     const locked = await acquireLock(slug);
