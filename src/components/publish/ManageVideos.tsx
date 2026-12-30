@@ -5,7 +5,9 @@ import { events } from "@/data/events";
 import { members } from "@/data/members";
 import type { Video } from "@/data/types";
 import type { MemberSlug } from "@/data/members";
-import { getPublishedVideos, deleteVideo, updateVideo } from "@/app/publier/actions";
+import { getPublishedVideos, deleteVideo, updateVideo, getStorageUsage } from "@/app/publier/actions";
+import type { StorageInfo } from "@/lib/publish-types";
+import { formatSize } from "@/lib/format-size";
 import { parseSource, thumbnailUrl } from "@/lib/source";
 import CleanupPanel from "./CleanupPanel";
 import ConfirmModal from "./ConfirmModal";
@@ -92,6 +94,7 @@ export default function ManageVideos() {
   const [editing, setEditing] = useState<Video | null>(null);
   const [deleting, setDeleting] = useState<Video | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [storage, setStorage] = useState<StorageInfo | null>(null);
 
   useEffect(() => { setCode(localStorage.getItem(CODE_KEY) ?? ""); }, []);
 
@@ -104,6 +107,7 @@ export default function ManageVideos() {
     if (!res.ok) { setError(res.error); return; }
     localStorage.setItem(CODE_KEY, code);
     setVideos(res.value);
+    getStorageUsage().then(setStorage);
   }
 
   async function handleDelete() {
@@ -147,8 +151,15 @@ export default function ManageVideos() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-sm text-muted m-0">{videos.length} vidéo{videos.length !== 1 ? "s" : ""} publiée{videos.length !== 1 ? "s" : ""} sur R2</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+          <span>{videos.length} vidéo{videos.length !== 1 ? "s" : ""} publiée{videos.length !== 1 ? "s" : ""} sur R2</span>
+          {storage && (
+            <span className="text-faint">
+              {formatSize(storage.totalBytes - storage.usedBytes)} disponible sur {formatSize(storage.totalBytes)}
+            </span>
+          )}
+        </div>
         <a href="/publier" className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-lime text-dark font-bold text-sm no-underline hover:opacity-85">
           + Nouvelle vidéo
         </a>

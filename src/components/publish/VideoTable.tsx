@@ -97,12 +97,17 @@ export default function VideoTable({ videos, onEdit, onDelete }: {
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState<number>(PAGE_OPTIONS[0]);
   const [query, setQuery] = useState("");
-  const filtered = query
-    ? videos.filter((v) => {
-        const q = query.toLowerCase();
-        return v.title.toLowerCase().includes(q) || eventName(v.event).toLowerCase().includes(q) || memberNames(v.people).toLowerCase().includes(q);
-      })
-    : videos;
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const filtered = videos.filter((v) => {
+    if (query) {
+      const q = query.toLowerCase();
+      if (!v.title.toLowerCase().includes(q) && !eventName(v.event).toLowerCase().includes(q) && !memberNames(v.people).toLowerCase().includes(q)) return false;
+    }
+    if (dateFrom && v.date < dateFrom) return false;
+    if (dateTo && v.date > dateTo) return false;
+    return true;
+  });
   const totalPages = Math.ceil(filtered.length / perPage);
   const safePage = Math.min(page, totalPages || 1);
   const slice = filtered.slice((safePage - 1) * perPage, safePage * perPage);
@@ -111,22 +116,33 @@ export default function VideoTable({ videos, onEdit, onDelete }: {
 
   return (
     <>
-      {/* Recherche */}
-      <div className="relative">
-        <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-faint pointer-events-none" width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden="true">
-          <circle cx={11} cy={11} r={8} /><path d="m21 21-4.3-4.3" />
-        </svg>
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => { setQuery(e.target.value); setPage(1); }}
-          placeholder="Rechercher par titre, événement ou personne…"
-          className="w-full min-h-12 pl-11 pr-4 rounded-2xl bg-surface border border-line/50 text-text text-sm font-body outline-none focus:border-text placeholder:text-faint"
-        />
+      {/* Recherche + filtre date */}
+      <div className="flex flex-col md:flex-row gap-3">
+        <div className="relative flex-1">
+          <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-faint pointer-events-none" width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden="true">
+            <circle cx={11} cy={11} r={8} /><path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => { setQuery(e.target.value); setPage(1); }}
+            placeholder="Rechercher par titre, événement ou personne…"
+            className="w-full min-h-12 pl-11 pr-4 rounded-2xl bg-surface border border-line/50 text-text text-sm font-body outline-none focus:border-text placeholder:text-faint"
+          />
+        </div>
+        <div className="flex items-center gap-2 text-sm text-muted">
+          <span className="hidden md:inline whitespace-nowrap">Du</span>
+          <input type="date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} className="min-h-12 px-3 rounded-xl bg-surface border border-line/50 text-text text-sm font-body outline-none focus:border-text [-webkit-appearance:none]" />
+          <span className="hidden md:inline whitespace-nowrap">au</span>
+          <input type="date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} className="min-h-12 px-3 rounded-xl bg-surface border border-line/50 text-text text-sm font-body outline-none focus:border-text [-webkit-appearance:none]" />
+          {(dateFrom || dateTo) && (
+            <button type="button" onClick={() => { setDateFrom(""); setDateTo(""); setPage(1); }} className="min-h-9 px-2 rounded-lg bg-transparent text-pink text-xs font-semibold border-0 cursor-pointer font-body" aria-label="Effacer le filtre date">✕</button>
+          )}
+        </div>
       </div>
 
-      {filtered.length === 0 && query && (
-        <p className="text-muted text-sm text-center py-4">Aucun résultat pour « {query} »</p>
+      {filtered.length === 0 && (query || dateFrom || dateTo) && (
+        <p className="text-muted text-sm text-center py-4">Aucun résultat pour ces critères.</p>
       )}
 
       {/* Desktop : tableau */}
