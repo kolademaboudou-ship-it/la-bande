@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Unbounded, Inter } from "next/font/google";
-import { ThemeProvider } from "next-themes";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import WhatsAppFab from "@/components/layout/WhatsAppFab";
+import Providers from "@/components/layout/Providers";
 import "./globals.css";
 
 const unbounded = Unbounded({
@@ -31,12 +31,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <body className="min-h-dvh flex flex-col bg-bg text-text font-body relative overflow-x-hidden">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <Providers>
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
           <WhatsAppFab />
-        </ThemeProvider>
+        </Providers>
       </body>
     </html>
   );

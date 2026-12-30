@@ -7,7 +7,7 @@ import { getViewCounts } from "@/lib/views";
 import { viewsOf } from "@/lib/track-view";
 import { parseSource, sourceLabel, externalUrl, thumbnailUrl } from "@/lib/source";
 import { site } from "@/data/site";
-import VideoPlayer from "@/components/video/VideoPlayer";
+import VideoPlayerWrapper from "@/components/video/VideoPlayerWrapper";
 import ShareButton from "@/components/video/ShareButton";
 import SidebarCard from "@/components/video/SidebarCard";
 import VideoCard from "@/components/videos/VideoCard";
@@ -68,7 +68,7 @@ export default async function VideoPage({
         {/* Colonne gauche : player + infos */}
         <div className="flex-1 min-w-0 flex flex-col gap-5">
           <div className="w-full max-h-[70vh] rounded-[32px] overflow-hidden bg-dark flex items-center justify-center">
-            <VideoPlayer
+            <VideoPlayerWrapper
               slug={video.slug}
               title={video.title}
               source={source}

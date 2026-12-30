@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import type { VideoSource } from "@/lib/source";
 import { embedUrl, thumbnailUrl } from "@/lib/source";
 import { trackView } from "@/lib/track-view";
+import { useMiniPlayer } from "@/lib/mini-player";
 import { PlayIcon } from "@/components/ui/Icons";
+import { PauseIcon, PipIcon, FitFillIcon, FullscreenIcon, Spinner } from "./PlayerIcons";
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -19,6 +21,7 @@ export default function VideoPlayer({
   eventColor,
   eventName,
   customThumbnail,
+  startTime,
 }: {
   slug: string;
   title: string;
@@ -26,6 +29,7 @@ export default function VideoPlayer({
   eventColor: string;
   eventName: string;
   customThumbnail?: string;
+  startTime?: number;
 }) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
   const [progress, setProgress] = useState(0);
@@ -34,7 +38,14 @@ export default function VideoPlayer({
   const [buffered, setBuffered] = useState(0);
   const [paused, setPaused] = useState(false);
   const [fill, setFill] = useState(false);
+  const [controls, setControls] = useState(false);
+  const [seekLabel, setSeekLabel] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const hideTimer = useRef<ReturnType<typeof setTimeout>>(null);
+  const tapTimer = useRef<ReturnType<typeof setTimeout>>(null);
+  const tapCount = useRef(0);
+  const tapSide = useRef<"left" | "right">("left");
+  const { open: openMini, close: closeMini } = useMiniPlayer();
   const thumb = thumbnailUrl(source, customThumbnail);
   const aspect = "aspect-[3/4] lg:aspect-video";
 
@@ -51,9 +62,31 @@ export default function VideoPlayer({
     };
   }, [state, title, eventName, thumb]);
 
+  // Save to mini-player on unmount if playing
+  useEffect(() => {
+    return () => {
+      const v = videoRef.current;
+      if (v && !v.paused && !v.ended && source.type === "local") {
+        openMini({ slug, title, src: source.path, time: v.currentTime, eventColor, thumbnail: thumb ?? undefined });
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const scheduleHide = useCallback(() => {
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setControls(false), 3000);
+  }, []);
+
   function play() {
+    closeMini();
     setState("loading");
     trackView("videos", slug);
+  }
+
+  function handleCanPlay() {
+    setState("playing");
+    if (startTime && videoRef.current) videoRef.current.currentTime = startTime;
   }
 
   function handleTimeUpdate() {
@@ -78,11 +111,8 @@ export default function VideoPlayer({
   function togglePip() {
     const v = videoRef.current;
     if (!v) return;
-    if (document.pictureInPictureElement) {
-      document.exitPictureInPicture();
-    } else if (v.requestPictureInPicture) {
-      v.requestPictureInPicture();
-    }
+    if (document.pictureInPictureElement) document.exitPictureInPicture();
+    else if (v.requestPictureInPicture) v.requestPictureInPicture();
   }
 
   function togglePlay() {
@@ -91,10 +121,41 @@ export default function VideoPlayer({
     if (v.paused) v.play(); else v.pause();
   }
 
+  function handleVideoTap(e: React.MouseEvent<HTMLDivElement>) {
+    e.stopPropagation();
+    const rect = e.currentTarget.getBoundingClientRect();
+    const side = e.clientX < rect.left + rect.width / 2 ? "left" : "right";
+    tapCount.current++;
+    tapSide.current = side;
+
+    if (tapTimer.current) clearTimeout(tapTimer.current);
+    tapTimer.current = setTimeout(() => {
+      const count = tapCount.current;
+      tapCount.current = 0;
+      if (count === 1) {
+        setControls((c) => { if (!c) scheduleHide(); return !c; });
+      } else if (count >= 2) {
+        const v = videoRef.current;
+        if (!v) return;
+        const delta = (count - 1) * 10;
+        if (tapSide.current === "right") {
+          v.currentTime = Math.min(v.duration, v.currentTime + delta);
+          setSeekLabel(`+${delta}s`);
+        } else {
+          v.currentTime = Math.max(0, v.currentTime - delta);
+          setSeekLabel(`-${delta}s`);
+        }
+        setTimeout(() => setSeekLabel(null), 700);
+        setControls(true);
+        scheduleHide();
+      }
+    }, 300);
+  }
+
   if (state !== "idle") {
     if (source.type === "local") {
       return (
-        <div className={`relative w-full ${aspect} max-h-[70vh] rounded-[32px] overflow-hidden bg-dark group`}>
+        <div className={`relative w-full ${aspect} max-h-[70vh] rounded-[32px] overflow-hidden bg-dark`}>
           {state === "loading" && <Spinner />}
           <video
             ref={videoRef}
@@ -102,26 +163,36 @@ export default function VideoPlayer({
             autoPlay
             preload="auto"
             poster={thumb ?? undefined}
-            onCanPlay={() => setState("playing")}
+            onCanPlay={handleCanPlay}
             onTimeUpdate={handleTimeUpdate}
             onPlay={() => setPaused(false)}
             onPause={() => setPaused(true)}
-            onClick={togglePlay}
-            className={`absolute inset-0 w-full h-full cursor-pointer ${fill ? "object-cover" : "object-contain"}`}
+            className={`absolute inset-0 w-full h-full ${fill ? "object-cover" : "object-contain"}`}
           >
             <source src={source.path} />
           </video>
 
-          {/* Contrôles YouTube-style */}
+          {/* Zone de tap */}
+          <div className="absolute inset-0 z-10" onClick={handleVideoTap} />
+
+          {/* Seek indicator */}
+          {seekLabel && (
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 px-5 py-3 rounded-2xl bg-black/70 text-white text-2xl font-bold pointer-events-none">
+              {seekLabel}
+            </div>
+          )}
+
+          {/* Contrôles */}
           {state === "playing" && (
-            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent pt-10 pb-3 px-4 opacity-0 group-hover:opacity-100 transition-opacity">
-              {/* Barre de progression */}
+            <div className={`absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-black/70 to-transparent pt-10 pb-3 px-4 transition-opacity ${controls ? "opacity-100" : "opacity-0 lg:group-hover:opacity-100"}`}
+              onMouseEnter={() => setControls(true)}
+              onMouseLeave={() => setControls(false)}
+            >
               <div className="relative h-[5px] hover:h-[7px] rounded-full bg-white/20 cursor-pointer mb-3 transition-all" onClick={handleSeek}>
                 <div className="absolute inset-y-0 left-0 rounded-full bg-white/30" style={{ width: `${buffered}%` }} />
                 <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${progress}%`, background: eventColor }} />
                 <div className="absolute top-1/2 -translate-y-1/2 w-[13px] h-[13px] rounded-full shadow-md" style={{ left: `${progress}%`, marginLeft: -6, background: eventColor }} />
               </div>
-              {/* Temps + contrôles */}
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <button type="button" onClick={togglePlay} className="bg-transparent border-0 text-white cursor-pointer p-0" aria-label={paused ? "Lire" : "Pause"}>
@@ -135,7 +206,7 @@ export default function VideoPlayer({
                   <button type="button" onClick={() => setFill((f) => !f)} className="bg-transparent border-0 text-white cursor-pointer p-0" aria-label={fill ? "Ajuster" : "Remplir"}>
                     <FitFillIcon fill={fill} />
                   </button>
-                  <button type="button" onClick={togglePip} className="bg-transparent border-0 text-white cursor-pointer p-0" aria-label="Mini-lecteur">
+                  <button type="button" onClick={togglePip} className="bg-transparent border-0 text-white cursor-pointer p-0 hidden lg:block" aria-label="Mini-lecteur">
                     <PipIcon />
                   </button>
                   <button type="button" onClick={() => videoRef.current?.requestFullscreen()} className="bg-transparent border-0 text-white cursor-pointer p-0" aria-label="Plein écran">
@@ -177,9 +248,6 @@ export default function VideoPlayer({
       <span className="absolute top-[18px] left-[18px] px-[14px] py-2 rounded-full bg-dark text-[#F4F0FA] text-sm font-bold">
         {source.type === "youtube" ? "YouTube" : source.type === "tiktok" ? "TikTok" : "Vidéo"}
       </span>
-      <span className="absolute top-[18px] right-[18px] px-3 py-2 rounded-full bg-[rgba(14,11,20,0.8)] text-[#F4F0FA] text-[13px]">
-        Lecteur intégré
-      </span>
       <span className="w-24 h-24 rounded-full bg-dark flex items-center justify-center z-10" style={{ color: eventColor }}>
         <PlayIcon size={36} />
       </span>
@@ -187,55 +255,5 @@ export default function VideoPlayer({
         {eventName}
       </span>
     </button>
-  );
-}
-
-function Spinner() {
-  return (
-    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-dark/80">
-      <div className="w-20 h-20 rounded-full border-[6px] border-white/20 border-t-white animate-spin" />
-      <p className="text-white text-base font-semibold m-0">Chargement de la vidéo…</p>
-    </div>
-  );
-}
-
-function PauseIcon() {
-  return (
-    <svg width={20} height={20} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <rect x={6} y={4} width={4} height={16} rx={1} />
-      <rect x={14} y={4} width={4} height={16} rx={1} />
-    </svg>
-  );
-}
-
-function PipIcon() {
-  return (
-    <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x={2} y={3} width={20} height={14} rx={2} />
-      <rect x={12} y={9} width={8} height={6} rx={1} fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function FitFillIcon({ fill }: { fill: boolean }) {
-  if (fill) {
-    return (
-      <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
-        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-      </svg>
-    );
-  }
-  return (
-    <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
-      <path d="M4 14h6v6M14 4h6v6M10 14l-7 7M21 3l-7 7" />
-    </svg>
-  );
-}
-
-function FullscreenIcon() {
-  return (
-    <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
-      <path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M16 21h3a2 2 0 002-2v-3" />
-    </svg>
   );
 }
