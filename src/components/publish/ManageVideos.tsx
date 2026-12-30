@@ -6,6 +6,7 @@ import { members } from "@/data/members";
 import type { Video } from "@/data/types";
 import type { MemberSlug } from "@/data/members";
 import { getPublishedVideos, deleteVideo, updateVideo } from "@/app/publier/actions";
+import { parseSource, thumbnailUrl } from "@/lib/source";
 import CleanupPanel from "./CleanupPanel";
 import ConfirmModal from "./ConfirmModal";
 import FormField, { inputClass } from "./FormField";
@@ -177,26 +178,39 @@ export default function ManageVideos() {
         <p className="text-muted text-sm">Aucune vidéo publiée pour le moment. Publie ta première vidéo depuis la page de publication.</p>
       )}
       {error && <p className="m-0 text-sm font-semibold text-pink">{error}</p>}
-      {videos.map((v) => (
-        <div key={v.slug} className="flex flex-col md:flex-row md:items-center gap-3 md:gap-5 p-4 md:p-5 rounded-[22px] bg-surface border border-line/50">
-          <div className="flex-1 min-w-0">
-            <p className="m-0 font-semibold text-text truncate">{v.title}</p>
-            <p className="m-0 text-sm text-muted mt-1 flex items-center gap-1 flex-wrap">
-              <span className="w-2.5 h-2.5 rounded-full flex-none" style={{ background: eventColor(v.event) }} />
-              {eventName(v.event)} · {formatDate(v.date)} · <span className="text-faint">{sourceLabel(v.src)}</span>
-              {v.people.length > 0 && <span> · {memberNames(v.people)}</span>}
-            </p>
+      {videos.map((v) => {
+        const src = parseSource(v.src);
+        const thumb = thumbnailUrl(src, v.thumbnail);
+        return (
+          <div key={v.slug} className="flex flex-col md:flex-row md:items-center gap-3 md:gap-5 p-4 md:p-5 rounded-[22px] bg-surface border border-line/50">
+            <div className="w-[100px] h-[64px] rounded-xl overflow-hidden flex-none" style={{ background: eventColor(v.event) }}>
+              {thumb && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={thumb} alt="" className="w-full h-full object-cover" />
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="m-0 font-semibold text-text truncate">{v.title}</p>
+              <p className="m-0 text-sm text-muted mt-1 flex items-center gap-1 flex-wrap">
+                <span className="w-2.5 h-2.5 rounded-full flex-none" style={{ background: eventColor(v.event) }} />
+                {eventName(v.event)} · {formatDate(v.date)} · <span className="text-faint">{sourceLabel(v.src)}</span>
+                {v.people.length > 0 && <span> · {memberNames(v.people)}</span>}
+              </p>
+            </div>
+            <div className="flex gap-2 flex-none">
+              <a href={`/videos/${v.slug}`} className="min-h-10 px-4 rounded-full bg-transparent text-text font-semibold text-sm border-2 border-line no-underline inline-flex items-center cursor-pointer font-body hover:opacity-85">
+                Voir
+              </a>
+              <button type="button" onClick={() => setEditing(v)} className="min-h-10 px-4 rounded-full bg-surface2 text-text font-semibold text-sm border-0 cursor-pointer font-body">
+                Modifier
+              </button>
+              <button type="button" onClick={() => setDeleting(v)} className="min-h-10 px-4 rounded-full bg-transparent text-pink font-semibold text-sm border-2 border-pink/30 cursor-pointer font-body">
+                Supprimer
+              </button>
+            </div>
           </div>
-          <div className="flex gap-2 flex-none">
-            <button type="button" onClick={() => setEditing(v)} className="min-h-10 px-4 rounded-full bg-surface2 text-text font-semibold text-sm border-0 cursor-pointer font-body">
-              Modifier
-            </button>
-            <button type="button" onClick={() => setDeleting(v)} className="min-h-10 px-4 rounded-full bg-transparent text-pink font-semibold text-sm border-2 border-pink/30 cursor-pointer font-body">
-              Supprimer
-            </button>
-          </div>
-        </div>
-      ))}
+        );
+      })}
       <CleanupPanel code={code} />
       {deleting && (
         <ConfirmModal
