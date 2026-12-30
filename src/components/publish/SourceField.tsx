@@ -1,4 +1,4 @@
-import { MAX_VIDEO_MB } from "@/lib/publish-types";
+import { COMPRESS_ABOVE_MB } from "@/lib/publish-types";
 import FormField, { inputClass } from "./FormField";
 
 export type SourceMode = "file" | "link";
@@ -37,7 +37,7 @@ export default function SourceField({
       </div>
 
       {mode === "file" ? (
-        <FormField label="Fichier vidéo" hint={`MP4, MOV ou WebM, ${MAX_VIDEO_MB} Mo maximum.`}>
+        <FormField label="Fichier vidéo" hint={`MP4, MOV ou WebM. Au-delà de ${COMPRESS_ABOVE_MB} Mo, la vidéo est compressée avant l'envoi.`}>
           <input
             type="file"
             name="file"

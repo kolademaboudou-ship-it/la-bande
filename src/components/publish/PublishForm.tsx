@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { events } from "@/data/events";
-import { publishVideo, requestUploadUrls } from "@/app/publier/actions";
-import { VIDEO_EXTENSIONS, type StorageInfo } from "@/lib/publish-types";
-import { readVideoDetails, uploadFile } from "@/lib/upload";
+import { publishVideo } from "@/app/publier/actions";
+import { formatSize } from "@/lib/format-size";
+import type { StorageInfo } from "@/lib/publish-types";
+import { sendVideo, type SentVideo } from "@/lib/send-video";
 import FormField, { inputClass } from "./FormField";
 import PeoplePicker from "./PeoplePicker";
 import SourceField, { type SourceMode } from "./SourceField";
@@ -13,44 +14,6 @@ import SourceField, { type SourceMode } from "./SourceField";
 const CODE_STORAGE_KEY = "la-bande-code";
 
 type Status = { kind: "idle" } | { kind: "working"; message: string } | { kind: "error"; message: string };
-
-type UploadedVideo = { src: string; thumbnail?: string; duration?: string };
-
-function formatSize(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} Ko`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} Go`;
-}
-
-function videoType(file: File): string {
-  if (file.type) return file.type;
-  const extension = file.name.split(".").pop()?.toLowerCase();
-  return Object.keys(VIDEO_EXTENSIONS).find((type) => VIDEO_EXTENSIONS[type] === extension) ?? "";
-}
-
-async function uploadVideo(
-  code: string,
-  file: File,
-  onProgress: (percent: number) => void
-): Promise<UploadedVideo> {
-  const type = videoType(file);
-  const targets = await requestUploadUrls(code, { type, size: file.size });
-  if (!targets.ok) throw new Error(targets.error);
-
-  const details = await readVideoDetails(file);
-  await uploadFile(targets.value.videoUrl, file, type, onProgress);
-
-  let thumbnail: string | undefined;
-  if (details.thumbnail) {
-    try {
-      await uploadFile(targets.value.thumbnailUrl, details.thumbnail, "image/jpeg");
-      thumbnail = targets.value.thumbnailPath;
-    } catch {
-      thumbnail = undefined;
-    }
-  }
-  return { src: targets.value.videoPath, thumbnail, duration: details.duration };
-}
 
 function StorageBar({ storage, fileSize }: { storage: StorageInfo; fileSize: number | null }) {
   const usedPercent = (storage.usedBytes / storage.totalBytes) * 100;
@@ -145,14 +108,11 @@ export default function PublishForm({ initialStorage }: { initialStorage: Storag
     const code = String(form.get("code") ?? "");
 
     try {
-      let video: UploadedVideo;
+      let video: SentVideo;
       if (mode === "file") {
         const file = form.get("file");
         if (!(file instanceof File) || file.size === 0) throw new Error("Choisis un fichier vidéo.");
-        setStatus({ kind: "working", message: "Préparation de l'envoi…" });
-        video = await uploadVideo(code, file, (percent) =>
-          setStatus({ kind: "working", message: `Envoi de la vidéo : ${percent} %` })
-        );
+        video = await sendVideo(code, file, (message) => setStatus({ kind: "working", message }));
       } else {
         video = { src: String(form.get("link") ?? "").trim() };
       }

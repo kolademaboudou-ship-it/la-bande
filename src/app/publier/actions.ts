@@ -29,6 +29,10 @@ function failure(error: unknown): { ok: false; error: string } {
   return { ok: false, error: error instanceof Error ? error.message : "Erreur inattendue." };
 }
 
+export async function checkCode(code: string): Promise<ActionResult<void>> {
+  return codeIsValid(code) ? { ok: true, value: undefined } : { ok: false, error: WRONG_CODE };
+}
+
 export async function requestUploadUrls(
   code: string,
   file: { type: string; size: number }

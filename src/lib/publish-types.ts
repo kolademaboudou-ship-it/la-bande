@@ -25,6 +25,7 @@ export const VIDEO_EXTENSIONS: Record<string, string> = {
 };
 
 export const MAX_VIDEO_MB = 200;
+export const COMPRESS_ABOVE_MB = 15;
 
 export type StorageInfo = {
   usedBytes: number;
