@@ -26,7 +26,7 @@ export default function VideoPlayer({
   customThumbnail?: string;
   startTime?: number;
 }) {
-  const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
+  const [state, setState] = useState<"idle" | "loading" | "playing">(startTime != null ? "loading" : "idle");
   const [paused, setPaused] = useState(false);
   const [fill, setFill] = useState(false);
   const [controls, setControls] = useState(false);
@@ -64,6 +64,15 @@ export default function VideoPlayer({
     };
   }, [state, title, eventName, thumb]);
 
+  // Track view when auto-starting from ?t=
+  useEffect(() => {
+    if (startTime != null) {
+      closeMini();
+      trackView("videos", slug);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Save to mini-player on unmount if was playing
   useEffect(() => {
     return () => {
@@ -85,11 +94,12 @@ export default function VideoPlayer({
     trackView("videos", slug);
   }
 
+  const seekedOnce = useRef(false);
   function handleCanPlay() {
     const v = videoRef.current;
-    if (startTime && v) {
+    if (startTime != null && v && !seekedOnce.current) {
+      seekedOnce.current = true;
       v.currentTime = startTime;
-      v.play().catch(() => {});
     }
     setState("playing");
   }
@@ -175,7 +185,7 @@ export default function VideoPlayer({
           <video
             ref={videoRef}
             playsInline
-            autoPlay={!startTime}
+            autoPlay
             preload="auto"
             poster={thumb ?? undefined}
             onCanPlay={handleCanPlay}
