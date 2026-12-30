@@ -9,20 +9,14 @@ import { useMiniPlayer } from "@/lib/mini-player";
 import { PlayIcon } from "@/components/ui/Icons";
 import { PauseIcon, FitFillIcon, FullscreenIcon, MinimizeIcon, Spinner } from "./PlayerIcons";
 
-function formatTime(seconds: number): string {
+function fmt(seconds: number): string {
   const m = Math.floor(seconds / 60);
   const s = Math.floor(seconds % 60);
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
 export default function VideoPlayer({
-  slug,
-  title,
-  source,
-  eventColor,
-  eventName,
-  customThumbnail,
-  startTime,
+  slug, title, source, eventColor, eventName, customThumbnail, startTime,
 }: {
   slug: string;
   title: string;
@@ -33,15 +27,15 @@ export default function VideoPlayer({
   startTime?: number;
 }) {
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
-  const [progress, setProgress] = useState(0);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [buffered, setBuffered] = useState(0);
   const [paused, setPaused] = useState(false);
   const [fill, setFill] = useState(false);
   const [controls, setControls] = useState(false);
   const [seekLabel, setSeekLabel] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const bufferRef = useRef<HTMLDivElement>(null);
+  const thumbDotRef = useRef<HTMLDivElement>(null);
+  const timeTextRef = useRef<HTMLSpanElement>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(null);
   const tapTimer = useRef<ReturnType<typeof setTimeout>>(null);
   const tapCount = useRef(0);
@@ -70,6 +64,16 @@ export default function VideoPlayer({
     };
   }, [state, title, eventName, thumb]);
 
+  // Auto-play when coming from mini-player
+  useEffect(() => {
+    if (startTime && state === "idle") {
+      closeMini();
+      setState("loading");
+      trackView("videos", slug);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Save to mini-player on unmount if was playing
   useEffect(() => {
     return () => {
@@ -92,19 +96,24 @@ export default function VideoPlayer({
   }
 
   function handleCanPlay() {
+    const v = videoRef.current;
+    if (startTime && v) {
+      v.currentTime = startTime;
+    }
     setState("playing");
-    if (startTime && videoRef.current) videoRef.current.currentTime = startTime;
   }
 
+  // DOM-only progress updates — no React re-render
   function handleTimeUpdate() {
     const v = videoRef.current;
     if (!v || !v.duration) return;
     timeRef.current = v.currentTime;
-    setProgress((v.currentTime / v.duration) * 100);
-    setCurrentTime(v.currentTime);
-    setDuration(v.duration);
-    if (v.buffered.length > 0) {
-      setBuffered((v.buffered.end(v.buffered.length - 1) / v.duration) * 100);
+    const pct = (v.currentTime / v.duration) * 100;
+    if (progressRef.current) progressRef.current.style.width = `${pct}%`;
+    if (thumbDotRef.current) thumbDotRef.current.style.left = `${pct}%`;
+    if (timeTextRef.current) timeTextRef.current.textContent = `${fmt(v.currentTime)} / ${fmt(v.duration)}`;
+    if (bufferRef.current && v.buffered.length > 0) {
+      bufferRef.current.style.width = `${(v.buffered.end(v.buffered.length - 1) / v.duration) * 100}%`;
     }
   }
 
@@ -187,35 +196,30 @@ export default function VideoPlayer({
             <source src={source.path} />
           </video>
 
-          {/* Zone de tap */}
           <div className="absolute inset-0 z-10" onClick={handleVideoTap} />
 
-          {/* Seek indicator */}
           {seekLabel && (
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 px-5 py-3 rounded-2xl bg-black/70 text-white text-2xl font-bold pointer-events-none">
               {seekLabel}
             </div>
           )}
 
-          {/* Contrôles */}
           {state === "playing" && (
             <div className={`absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-black/70 to-transparent pt-10 pb-3 px-4 transition-opacity ${controls ? "opacity-100" : "opacity-0 lg:group-hover:opacity-100"}`}
               onMouseEnter={() => setControls(true)}
               onMouseLeave={() => setControls(false)}
             >
               <div className="relative h-[5px] hover:h-[7px] rounded-full bg-white/20 cursor-pointer mb-3 transition-all" onClick={handleSeek}>
-                <div className="absolute inset-y-0 left-0 rounded-full bg-white/30" style={{ width: `${buffered}%` }} />
-                <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${progress}%`, background: eventColor }} />
-                <div className="absolute top-1/2 -translate-y-1/2 w-[13px] h-[13px] rounded-full shadow-md" style={{ left: `${progress}%`, marginLeft: -6, background: eventColor }} />
+                <div ref={bufferRef} className="absolute inset-y-0 left-0 rounded-full bg-white/30" style={{ width: 0 }} />
+                <div ref={progressRef} className="absolute inset-y-0 left-0 rounded-full" style={{ width: 0, background: eventColor }} />
+                <div ref={thumbDotRef} className="absolute top-1/2 -translate-y-1/2 w-[13px] h-[13px] rounded-full shadow-md" style={{ left: 0, marginLeft: -6, background: eventColor }} />
               </div>
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <button type="button" onClick={togglePlay} className="bg-transparent border-0 text-white cursor-pointer p-0" aria-label={paused ? "Lire" : "Pause"}>
                     {paused ? <PlayIcon size={20} /> : <PauseIcon />}
                   </button>
-                  <span className="text-white text-[13px] font-medium tabular-nums">
-                    {formatTime(currentTime)} / {formatTime(duration)}
-                  </span>
+                  <span ref={timeTextRef} className="text-white text-[13px] font-medium tabular-nums">0:00 / 0:00</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <button type="button" onClick={() => setFill((f) => !f)} className="bg-transparent border-0 text-white cursor-pointer p-0" aria-label={fill ? "Ajuster" : "Remplir"}>
