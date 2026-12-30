@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Video } from "@/data/types";
 import { getEvent, formatDateShort } from "@/lib/queries";
-import { parseSource, sourceLabel } from "@/lib/source";
+import { parseSource, sourceLabel, thumbnailUrl } from "@/lib/source";
 import { PlayIcon } from "@/components/ui/Icons";
 import ViewCount from "@/components/ui/ViewCount";
 
@@ -9,6 +9,7 @@ export default function SidebarCard({ video, views }: { video: Video; views?: nu
   const event = getEvent(video.event);
   const source = parseSource(video.src);
   const label = sourceLabel(source.type);
+  const thumb = thumbnailUrl(source, video.thumbnail);
 
   return (
     <Link
@@ -19,6 +20,10 @@ export default function SidebarCard({ video, views }: { video: Video; views?: nu
         className="relative flex-none w-[168px] aspect-video rounded-xl overflow-hidden flex items-center justify-center"
         style={{ background: event.color }}
       >
+        {thumb && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={thumb} alt="" className="absolute inset-0 w-full h-full object-cover" />
+        )}
         <span className="absolute top-[6px] left-[6px] px-[7px] py-[3px] rounded-full bg-dark text-[#F4F0FA] text-[10px] font-bold">
           {label}
         </span>

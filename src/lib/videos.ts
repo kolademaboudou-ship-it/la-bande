@@ -1,11 +1,9 @@
-import { videos as staticVideos } from "@/data/videos";
 import type { EventSlug } from "@/data/events";
 import type { Video } from "@/data/types";
 import { fetchPublishedVideos } from "./catalog";
 
 export async function getAllVideos(): Promise<Video[]> {
-  const published = await fetchPublishedVideos();
-  return [...staticVideos, ...published].sort((a, b) => b.date.localeCompare(a.date));
+  return (await fetchPublishedVideos()).sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export async function getVideo(slug: string): Promise<Video | undefined> {
