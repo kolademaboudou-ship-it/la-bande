@@ -3,8 +3,9 @@ import type { Video } from "@/data/types";
 import { getEvent, formatDateShort, peopleLabel } from "@/lib/queries";
 import { parseSource, sourceLabel } from "@/lib/source";
 import { PlayIcon } from "@/components/ui/Icons";
+import ViewCount from "@/components/ui/ViewCount";
 
-export default function VideoCard({ video }: { video: Video }) {
+export default function VideoCard({ video, views }: { video: Video; views?: number }) {
   const event = getEvent(video.event);
   const source = parseSource(video.src);
   const label = sourceLabel(source.type);
@@ -51,6 +52,11 @@ export default function VideoCard({ video }: { video: Video }) {
         <div className="hidden md:block mt-[6px] text-faint text-sm">
           Avec {peopleLabel(video.people)}
         </div>
+        {views !== undefined && (
+          <div className="mt-[6px] text-faint text-[13px] md:text-sm font-semibold">
+            <ViewCount views={views} />
+          </div>
+        )}
       </div>
     </Link>
   );

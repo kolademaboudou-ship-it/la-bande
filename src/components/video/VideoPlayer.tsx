@@ -3,14 +3,17 @@
 import { useState } from "react";
 import type { VideoSource } from "@/lib/source";
 import { embedUrl, thumbnailUrl } from "@/lib/source";
+import { trackView } from "@/lib/track-view";
 import { PlayIcon } from "@/components/ui/Icons";
 
 export default function VideoPlayer({
+  slug,
   source,
   eventColor,
   eventName,
   customThumbnail,
 }: {
+  slug: string;
   source: VideoSource;
   eventColor: string;
   eventName: string;
@@ -20,6 +23,11 @@ export default function VideoPlayer({
   const thumb = thumbnailUrl(source, customThumbnail);
   const isVertical = source.type === "tiktok" || source.type === "local";
   const aspect = isVertical ? "aspect-[9/16]" : "aspect-video";
+
+  function play() {
+    setPlaying(true);
+    trackView("videos", slug);
+  }
 
   if (playing) {
     if (source.type === "local") {
@@ -49,7 +57,7 @@ export default function VideoPlayer({
 
   return (
     <button
-      onClick={() => setPlaying(true)}
+      onClick={play}
       aria-label="Lire la vidéo"
       className={`relative w-full ${aspect} rounded-[32px] overflow-hidden flex items-center justify-center cursor-pointer border-0 p-0`}
       style={{ background: eventColor }}

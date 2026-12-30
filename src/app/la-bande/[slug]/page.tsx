@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { members } from "@/data/members";
 import { getAllVideos } from "@/lib/videos";
+import { getViewCounts } from "@/lib/views";
+import { viewsOf } from "@/lib/track-view";
 import type { MemberSlug } from "@/data/members";
 import VideoCard from "@/components/videos/VideoCard";
 import FadeIn from "@/components/ui/FadeIn";
@@ -35,7 +37,8 @@ export default async function MemberPage({
   const member = members.find((m) => m.slug === slug);
   if (!member) notFound();
 
-  const memberVideos = (await getAllVideos()).filter((v) =>
+  const [videos, views] = await Promise.all([getAllVideos(), getViewCounts()]);
+  const memberVideos = videos.filter((v) =>
     v.people.includes(slug as MemberSlug)
   );
   const otherMembers = members.filter((m) => m.slug !== slug);
@@ -101,7 +104,7 @@ export default async function MemberPage({
           <div className="grid grid-cols-2 md:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5 md:gap-6">
             {memberVideos.map((v, i) => (
               <FadeIn key={v.slug} delay={i * 80}>
-                <VideoCard video={v} />
+                <VideoCard video={v} views={viewsOf(views, "videos", v.slug)} />
               </FadeIn>
             ))}
           </div>

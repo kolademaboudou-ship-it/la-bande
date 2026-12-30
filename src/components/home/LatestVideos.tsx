@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { latestVideos } from "@/lib/videos";
+import { getViewCounts } from "@/lib/views";
+import { viewsOf } from "@/lib/track-view";
 import VideoCard from "@/components/videos/VideoCard";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import FadeIn from "@/components/ui/FadeIn";
 
 export default async function LatestVideos() {
-  const latest = await latestVideos(4);
+  const [latest, views] = await Promise.all([latestVideos(4), getViewCounts()]);
 
   return (
     <section className="max-w-[1280px] mx-auto px-5 md:px-8 pt-12 md:pt-[100px] pb-4 md:pb-10">
@@ -30,7 +32,7 @@ export default async function LatestVideos() {
       <div className="grid grid-cols-2 md:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5 md:gap-6">
         {latest.map((v, i) => (
           <FadeIn key={v.slug} delay={i * 100}>
-            <VideoCard video={v} />
+            <VideoCard video={v} views={viewsOf(views, "videos", v.slug)} />
           </FadeIn>
         ))}
       </div>

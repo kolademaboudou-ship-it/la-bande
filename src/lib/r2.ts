@@ -1,6 +1,7 @@
 import { AwsClient } from "aws4fetch";
 
 const UPLOAD_URL_LIFETIME_SECONDS = 600;
+export const VIEWS_PREFIX = "vues/";
 
 function r2() {
   const { R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = process.env;
@@ -40,30 +41,36 @@ export async function deleteR2Object(key: string): Promise<void> {
   if (!res.ok && res.status !== 404) throw new Error(`Suppression R2 impossible (${res.status}).`);
 }
 
-export type BucketUsage = { usedBytes: number; objectCount: number };
+export type R2Object = { key: string; size: number };
 
-export async function getBucketUsage(): Promise<BucketUsage> {
+export async function listObjects(prefix = ""): Promise<R2Object[]> {
   const { client, bucketUrl } = r2();
-  let usedBytes = 0;
-  let objectCount = 0;
+  const objects: R2Object[] = [];
   let continuationToken: string | undefined;
 
   do {
     const url = new URL(bucketUrl);
     url.searchParams.set("list-type", "2");
+    if (prefix) url.searchParams.set("prefix", prefix);
     if (continuationToken) url.searchParams.set("continuation-token", continuationToken);
 
     const res = await client.fetch(url, { method: "GET", cache: "no-store" });
+    if (!res.ok) throw new Error(`Lecture du stockage impossible (R2 a répondu ${res.status}).`);
     const xml = await res.text();
 
-    for (const match of xml.matchAll(/<Size>(\d+)<\/Size>/g)) {
-      usedBytes += Number(match[1]);
-      objectCount++;
+    for (const [, entry] of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
+      const key = entry.match(/<Key>(.*?)<\/Key>/)?.[1];
+      if (key) objects.push({ key, size: Number(entry.match(/<Size>(\d+)<\/Size>/)?.[1] ?? 0) });
     }
-
-    const tokenMatch = xml.match(/<NextContinuationToken>(.+?)<\/NextContinuationToken>/);
-    continuationToken = tokenMatch ? tokenMatch[1] : undefined;
+    continuationToken = xml.match(/<NextContinuationToken>(.+?)<\/NextContinuationToken>/)?.[1];
   } while (continuationToken);
 
-  return { usedBytes, objectCount };
+  return objects;
+}
+
+export type BucketUsage = { usedBytes: number; objectCount: number };
+
+export async function getBucketUsage(): Promise<BucketUsage> {
+  const files = (await listObjects()).filter((o) => !o.key.startsWith(VIEWS_PREFIX));
+  return { usedBytes: files.reduce((total, f) => total + f.size, 0), objectCount: files.length };
 }
