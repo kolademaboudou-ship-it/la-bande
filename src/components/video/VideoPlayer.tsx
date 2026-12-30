@@ -28,7 +28,7 @@ export default function VideoPlayer({
   startTime?: number;
   nextVideos?: NextVideo[];
 }) {
-  const [state, setState] = useState<"idle" | "loading" | "playing" | "ended">(startTime != null ? "loading" : "idle");
+  const [state, setState] = useState<"idle" | "loading" | "playing" | "ended">("loading");
   const [paused, setPaused] = useState(false);
   const [fill, setFill] = useState(false);
   const [controls, setControls] = useState(false);
@@ -66,12 +66,9 @@ export default function VideoPlayer({
     };
   }, [state, title, eventName, thumb]);
 
-  // Track view when auto-starting from ?t=
   useEffect(() => {
-    if (startTime != null) {
-      closeMini();
-      trackView("videos", slug);
-    }
+    closeMini();
+    trackView("videos", slug);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
