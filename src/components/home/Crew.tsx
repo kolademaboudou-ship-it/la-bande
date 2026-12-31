@@ -39,14 +39,26 @@ export default function Crew() {
         ))}
       </div>
 
-      {/* Desktop: cartes classiques */}
-      <div className="hidden md:grid md:grid-cols-3 gap-5">
-        {members.map((m, i) => (
+      {/* Desktop: 5 membres + bouton dernier membre */}
+      <div className="hidden md:grid md:grid-cols-5 gap-5">
+        {members.slice(0, 5).map((m, i) => (
           <FadeIn key={m.slug} delay={i * 100}>
             <MemberCard member={m} />
           </FadeIn>
         ))}
       </div>
+      {members.length > 5 && (
+        <div className="hidden md:flex justify-center mt-5">
+          <FadeIn delay={600}>
+            <Link
+              href={`/la-bande/${members[members.length - 1].slug}`}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-line text-text font-semibold text-[15px] no-underline hover:opacity-85 transition-opacity"
+            >
+              Voir notre dernier membre →
+            </Link>
+          </FadeIn>
+        </div>
+      )}
 
       {/* Galerie photo défilante */}
       <div className="mt-6 md:mt-10 overflow-hidden">
