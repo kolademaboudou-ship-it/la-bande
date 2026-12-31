@@ -12,7 +12,7 @@ export default async function LatestVideos() {
   return (
     <section className="max-w-[1280px] mx-auto px-5 md:px-8 pt-12 md:pt-[100px] pb-4 md:pb-10">
       <div className="flex justify-between items-center md:items-end gap-6 mb-5 md:mb-10">
-        <h2 className="font-heading font-black text-[26px] md:text-[clamp(40px,6vw,72px)] tracking-tight md:tracking-[-2px] uppercase m-0 whitespace-nowrap">
+        <h2 className="font-heading font-black text-[26px] md:text-[clamp(40px,6vw,72px)] tracking-tight md:tracking-[-2px] uppercase m-0 whitespace-nowrap leading-[0.85]">
           Les dernières
         </h2>
         <Link
