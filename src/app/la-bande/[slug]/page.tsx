@@ -27,6 +27,11 @@ export async function generateMetadata({
   return {
     title: `${member.name} — La Bande`,
     description: member.bio,
+    openGraph: {
+      title: `${member.name} — La Bande`,
+      description: member.bio,
+      images: [member.photo],
+    },
   };
 }
 
