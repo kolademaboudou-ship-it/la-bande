@@ -13,6 +13,11 @@ const GALLERY = [
   { src: "/galerie/10-grimace.jpg", alt: "Grimaces", wide: true },
   { src: "/galerie/12-festival.jpg", alt: "Au festival" },
   { src: "/galerie/13-feux.jpg", alt: "Feux d'artifice" },
+  { src: "/galerie/14-magasin.jpg", alt: "Au magasin" },
+  { src: "/galerie/15-magasin2.jpg", alt: "Shopping", wide: true },
+  { src: "/galerie/16-kokis-menu.jpg", alt: "Chez Koki's", wide: true },
+  { src: "/galerie/17-kokis.jpg", alt: "Au resto" },
+  { src: "/galerie/18-kokis2.jpg", alt: "Chill au resto", wide: true },
 ];
 
 export default function Crew() {
