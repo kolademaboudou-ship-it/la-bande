@@ -2,6 +2,19 @@ import Link from "next/link";
 import { members } from "@/data/members";
 import FadeIn from "@/components/ui/FadeIn";
 
+const GALLERY = [
+  { src: "/galerie/01-trio.jpg", alt: "Stéphane, Koladé et Rossoul", wide: true },
+  { src: "/galerie/04-rossoul-pose.jpg", alt: "Rossoul" },
+  { src: "/galerie/05-kolade.jpg", alt: "Koladé" },
+  { src: "/galerie/03-foule.jpg", alt: "Dans la foule" },
+  { src: "/galerie/07-groupe.jpg", alt: "La bande au complet", wide: true },
+  { src: "/galerie/08-statue.jpg", alt: "Devant la statue" },
+  { src: "/galerie/06-selfie.jpg", alt: "Selfie" },
+  { src: "/galerie/02-profil.jpg", alt: "De profil" },
+  { src: "/galerie/09-thumbs.jpg", alt: "Pouce en l'air", wide: true },
+  { src: "/galerie/10-grimace.jpg", alt: "Grimaces", wide: true },
+];
+
 export default function Crew() {
   return (
     <section className="max-w-[1280px] mx-auto px-5 md:px-8 pt-12 md:pt-[100px] pb-4 md:pb-10">
@@ -30,13 +43,15 @@ export default function Crew() {
         ))}
       </div>
 
-      {/* Photo d'ensemble */}
-      <FadeIn delay={200}>
-        <div className="mt-6 md:mt-10 rounded-[22px] md:rounded-[32px] overflow-hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/membres/groupe.jpg" alt="Stéphane, Koladé et Rossoul" className="w-full h-[320px] md:h-[480px] object-cover object-top" />
-        </div>
-      </FadeIn>
+      {/* Galerie photo */}
+      <div className="mt-6 md:mt-10 hide-scrollbar flex gap-3 md:gap-4 overflow-x-auto pb-2">
+        {GALLERY.map((p, i) => (
+          <div key={i} className={`flex-none rounded-[22px] md:rounded-[28px] overflow-hidden ${p.wide ? "w-[320px] md:w-[480px]" : "w-[220px] md:w-[300px]"}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.src} alt={p.alt} className="w-full h-[280px] md:h-[380px] object-cover object-center" />
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
