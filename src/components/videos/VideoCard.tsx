@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 import type { Video } from "@/data/types";
 import { getEvent, formatDateShort, peopleLabel } from "@/lib/queries";
 import { parseSource, sourceLabel, thumbnailUrl } from "@/lib/source";
@@ -6,10 +9,11 @@ import { PlayIcon } from "@/components/ui/Icons";
 import ViewCount from "@/components/ui/ViewCount";
 
 export default function VideoCard({ video, views }: { video: Video; views?: number }) {
+  const [thumbError, setThumbError] = useState(false);
   const event = getEvent(video.event);
   const source = parseSource(video.src);
   const label = sourceLabel(source.type);
-  const thumb = thumbnailUrl(source, video.thumbnail);
+  const thumb = thumbError ? null : thumbnailUrl(source, video.thumbnail);
   const kindLabel = event.kind === "evenement" ? "Événement" : "Entre nous";
 
   return (
@@ -23,7 +27,7 @@ export default function VideoCard({ video, views }: { video: Video; views?: numb
       >
         {thumb && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumb} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          <img src={thumb} alt="" className="absolute inset-0 w-full h-full object-cover" onError={() => setThumbError(true)} />
         )}
         <span className="absolute top-[10px] md:top-[14px] left-[10px] md:left-[14px] px-[9px] md:px-3 py-1 md:py-[6px] rounded-full bg-dark text-[#F4F0FA] text-[11px] md:text-[13px] font-bold">
           {label}

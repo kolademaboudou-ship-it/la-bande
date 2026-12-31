@@ -8,7 +8,9 @@ import { viewsOf } from "@/lib/track-view";
 import type { MemberSlug } from "@/data/members";
 import VideoCard from "@/components/videos/VideoCard";
 import FadeIn from "@/components/ui/FadeIn";
-import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/Icons";
+import MasonryGallery from "@/components/ui/MasonryGallery";
+import { ArrowLeftIcon, ArrowRightIcon, CameraIcon } from "@/components/ui/Icons";
+import ShareButton from "@/components/video/ShareButton";
 
 export function generateStaticParams() {
   return members.map((m) => ({ slug: m.slug }));
@@ -92,6 +94,16 @@ export default async function MemberPage({
                 Toutes ses vidéos
                 <ArrowRightIcon />
               </Link>
+              {"gallery" in member && (
+                <a
+                  href="#photos"
+                  className="inline-flex items-center gap-[10px] px-7 py-4 rounded-full border-2 border-line bg-transparent text-text font-bold no-underline hover:opacity-85"
+                >
+                  <CameraIcon />
+                  Voir ses photos
+                </a>
+              )}
+              <ShareButton />
             </div>
           </div>
         </div>
@@ -113,12 +125,22 @@ export default async function MemberPage({
         </section>
       )}
 
+      {/* Photo gallery */}
+      {"gallery" in member && (
+        <section id="photos" className="max-w-[1280px] mx-auto px-5 md:px-8 pb-12 md:pb-20 scroll-mt-24">
+          <h2 className="m-0 mb-8 font-heading font-black text-[clamp(26px,4vw,48px)] tracking-tight uppercase">
+            Photos
+          </h2>
+          <MasonryGallery slug={member.slug} count={(member as { gallery: number }).gallery} videos={"galleryVideos" in member ? (member as { galleryVideos: number }).galleryVideos : 0} />
+        </section>
+      )}
+
       {/* Other members */}
       <section className="max-w-[1280px] mx-auto px-5 md:px-8 pb-24 md:pb-[120px]">
         <h2 className="m-0 mb-8 font-heading font-black text-[clamp(26px,4vw,48px)] tracking-tight uppercase">
           Les autres
         </h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-5">
           {otherMembers.map((m, i) => (
             <FadeIn key={m.slug} delay={i * 80}>
               <Link

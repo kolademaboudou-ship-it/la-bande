@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="fr"
-      className={`${unbounded.variable} ${inter.variable}`}
+      className={`${unbounded.variable} ${inter.variable} overflow-x-hidden`}
       suppressHydrationWarning
     >
       <body className="min-h-dvh flex flex-col bg-bg text-text font-body relative overflow-x-hidden">

@@ -7,6 +7,8 @@ export const members = [
     role: "L'énergie de la bande",
     color: "#C6FF3D",
     photo: "/membres/kolade.jpg",
+    gallery: 12,
+    galleryVideos: 1,
     bio: "Koladé, alias Vibrooo, c'est celui qui met l'ambiance. Il débarque et l'énergie monte d'un cran. Que ce soit sur la piste ou derrière la caméra, il vibre et il fait vibrer tout le monde autour de lui.",
   },
   {
@@ -16,6 +18,8 @@ export const members = [
     role: "Le stratège discret",
     color: "#FF4FA3",
     photo: "/membres/stephane.jpg",
+    gallery: 10,
+    galleryVideos: 2,
     bio: "Stéphane est celui qui organise sans en avoir l'air. Pendant que les autres dansent, il a déjà réservé le spot du lendemain. Calme en surface, indispensable en coulisses.",
   },
   {
@@ -26,6 +30,8 @@ export const members = [
     role: "Chef de Guerre",
     color: "#4FD8FF",
     photo: "/membres/rossoul.jpg",
+    gallery: 10,
+    galleryVideos: 2,
     bio: "Rossoul, alias Junior, est le showman du groupe. Il transforme n'importe quel moment en spectacle. Ses entrées sont toujours remarquées, ses sorties jamais discrètes.",
   },
   {
@@ -47,6 +53,16 @@ export const members = [
     color: "#B78CFF",
     photo: "/membres/halil.jpg",
     bio: "Halil, alias Papa, est le plus posé du groupe… jusqu'à ce qu'il ne le soit plus. Il passe du calme absolu au moment le plus inattendu de la soirée en un clin d'œil.",
+  },
+  {
+    slug: "relo",
+    name: "Relo",
+    fullName: "Relo",
+    alias: "Le fantôme d'Akpakpa",
+    role: "L'invisible de la bande",
+    color: "#7A7A7A",
+    photo: "/membres/relo.svg",
+    bio: "Relo, alias le fantôme d'Akpakpa, est le membre qu'on ne voit jamais mais qui est toujours là. Ne cherchez pas sa photo, il refuse qu'on le capture.",
   },
 ] as const;
 

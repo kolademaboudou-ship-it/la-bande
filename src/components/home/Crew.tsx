@@ -24,23 +24,23 @@ export default function Crew() {
   return (
     <section className="max-w-[1280px] mx-auto px-5 md:px-8 pt-12 md:pt-[100px] pb-4 md:pb-10">
       <div className="flex flex-wrap justify-between items-end gap-6 mb-5 md:mb-10">
-        <h2 className="font-heading font-black text-[30px] md:text-[clamp(40px,6vw,72px)] tracking-tight md:tracking-[-2px] uppercase m-0">
+        <h2 className="font-heading font-black text-[30px] md:text-[clamp(40px,6vw,72px)] tracking-tight md:tracking-[-2px] uppercase m-0 leading-[0.85]">
           La bande
         </h2>
-        <p className="hidden md:block max-w-[380px] text-muted text-[17px] leading-relaxed m-0">
-          Aucun d&apos;entre nous n&apos;est responsable. Clique sur quelqu&apos;un pour voir ses vidéos.
+        <p className="hidden md:block max-w-[380px] text-muted text-[17px] leading-relaxed m-0 mb-1">
+          On assume tout. Clique sur quelqu&apos;un pour voir ses vidéos.
         </p>
       </div>
 
-      {/* Mobile: horizontal scroll */}
-      <div className="md:hidden hide-scrollbar flex gap-3 overflow-x-auto pb-2">
+      {/* Mobile: grid 2 colonnes, overlay */}
+      <div className="md:hidden grid grid-cols-2 gap-3">
         {members.map((m) => (
-          <MemberCard key={m.slug} member={m} className="flex-none w-[140px]" />
+          <MemberCardOverlay key={m.slug} member={m} />
         ))}
       </div>
 
-      {/* Desktop: grid */}
-      <div className="hidden md:grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-5">
+      {/* Desktop: cartes classiques */}
+      <div className="hidden md:grid md:grid-cols-3 gap-5">
         {members.map((m, i) => (
           <FadeIn key={m.slug} delay={i * 100}>
             <MemberCard member={m} />
@@ -63,32 +63,52 @@ export default function Crew() {
   );
 }
 
-function MemberCard({
-  member,
-  className = "",
-}: {
-  member: (typeof members)[number];
-  className?: string;
-}) {
+function MemberCardOverlay({ member }: { member: (typeof members)[number] }) {
   return (
     <Link
       href={`/la-bande/${member.slug}`}
-      className={`card-hover flex flex-col gap-[10px] md:gap-[14px] p-[10px] md:p-[14px] rounded-[20px] md:rounded-3xl bg-surface border border-line text-text no-underline ${className}`}
+      className="relative aspect-[3/4] rounded-[20px] overflow-hidden no-underline block"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={member.photo}
+        alt={member.name}
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent pt-12 pb-3 px-3">
+        <div className="font-heading font-bold text-white text-base leading-tight">
+          {member.name}
+        </div>
+        {"alias" in member && (
+          <div className="text-white/70 text-xs mt-0.5">
+            aka {(member as { alias: string }).alias}
+          </div>
+        )}
+      </div>
+    </Link>
+  );
+}
+
+function MemberCard({ member }: { member: (typeof members)[number] }) {
+  return (
+    <Link
+      href={`/la-bande/${member.slug}`}
+      className="card-hover flex flex-col gap-[14px] p-[14px] rounded-3xl bg-surface border border-line text-text no-underline h-full"
     >
       <div
-        className="w-full aspect-square rounded-[14px] md:rounded-2xl overflow-hidden"
+        className="w-full aspect-square rounded-2xl overflow-hidden"
         style={{ background: member.color }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={member.photo} alt={member.name} className="w-full h-full object-cover" />
       </div>
-      <div className="px-1 pb-1 md:pb-[6px]">
-        <div className="font-heading font-bold text-base md:text-xl">
+      <div className="px-1 pb-[6px]">
+        <div className="font-heading font-bold text-xl truncate">
           {member.name}
-          {"alias" in member ? <span className="text-muted font-normal text-sm md:text-base"> aka {(member as { alias: string }).alias}</span> : null}
+          {"alias" in member ? <span className="text-muted font-normal text-base"> aka {(member as { alias: string }).alias}</span> : null}
         </div>
-        <div className="hidden md:block text-muted text-[13px] mt-[2px]">{member.fullName}</div>
-        <div className="hidden md:block mt-[4px] text-faint text-[14px]">{member.role}</div>
+        <div className="text-muted text-[13px] mt-[2px] truncate">{member.fullName}</div>
+        <div className="mt-[4px] text-faint text-[14px]">{member.role}</div>
       </div>
     </Link>
   );
