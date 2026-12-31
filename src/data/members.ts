@@ -62,7 +62,7 @@ export const members = [
     alias: "Père Fondateur",
     role: "Le dev fantôme d'Akpakpa",
     color: "#7A7A7A",
-    photo: "/membres/relo.svg",
+    photo: "/membres/aurel.jpg",
     bio: "Aurel, alias le Père Fondateur, est le dev fantôme d'Akpakpa. Ne cherchez pas sa photo, il refuse qu'on le capture.",
   },
 ] as const;
