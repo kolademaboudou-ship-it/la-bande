@@ -63,6 +63,10 @@ body {
   animation: ticker 28s linear infinite;
 }
 
+.animate-gallery-scroll {
+  animation: ticker 45s linear infinite;
+}
+
 .card-hover {
   transition: transform 0.25s;
 }
@@ -78,7 +82,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-ticker { animation: none; }
+  .animate-ticker, .animate-gallery-scroll { animation: none; }
   .card-hover:hover { transform: none; }
 }
 
