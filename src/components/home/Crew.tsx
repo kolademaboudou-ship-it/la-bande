@@ -17,6 +17,7 @@ const GALLERY = [
   { src: "/galerie/15-magasin2.jpg", alt: "Shopping", wide: true },
   { src: "/galerie/16-kokis-menu.jpg", alt: "Chez Koki's", wide: true },
   { src: "/galerie/17-kokis.jpg", alt: "Au resto" },
+  { src: "/galerie/19-chill.jpg", alt: "Chill entre potes" },
 ];
 
 export default function Crew() {
