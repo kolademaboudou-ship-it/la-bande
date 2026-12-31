@@ -58,12 +58,11 @@ export default async function MemberPage({
         <div className="flex flex-col md:flex-row gap-8 md:gap-14 items-start">
           {/* Photo / color block */}
           <div
-            className="w-full md:w-[340px] aspect-square rounded-[32px] flex items-end p-6 md:p-8 flex-none"
+            className="w-full md:w-[340px] aspect-square rounded-[32px] flex-none overflow-hidden"
             style={{ background: member.color }}
           >
-            <span className="text-dark font-semibold text-sm">
-              Photo de {member.name}
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={member.photo} alt={member.name} className="w-full h-full object-cover" />
           </div>
 
           {/* Info */}
@@ -78,6 +77,9 @@ export default async function MemberPage({
               <h1 className="m-0 font-heading font-black text-[clamp(48px,8vw,96px)] leading-none tracking-[-2px] uppercase">
                 {member.name}
               </h1>
+              <p className="m-0 mt-2 text-muted text-base">
+                {member.fullName}{"alias" in member ? ` alias ${(member as { alias: string }).alias}` : ""}
+              </p>
             </div>
             <p className="text-lg md:text-xl leading-relaxed text-muted max-w-[560px]">
               {member.bio}
@@ -124,10 +126,11 @@ export default async function MemberPage({
                 className="card-hover flex flex-col gap-3 p-3 md:p-[14px] rounded-[20px] md:rounded-3xl bg-surface border border-line text-text no-underline"
               >
                 <div
-                  className="w-full aspect-square rounded-[14px] md:rounded-2xl flex items-end p-3 text-xs font-semibold text-dark"
+                  className="w-full aspect-square rounded-[14px] md:rounded-2xl overflow-hidden"
                   style={{ background: m.color }}
                 >
-                  Photo
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={m.photo} alt={m.name} className="w-full h-full object-cover" />
                 </div>
                 <div className="px-1 pb-1">
                   <div className="font-heading font-bold text-base md:text-xl">

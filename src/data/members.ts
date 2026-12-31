@@ -21,9 +21,9 @@ export const members = [
   {
     slug: "rossoul",
     name: "Rossoul",
-    fullName: "Rossoul BOUKARY",
-    alias: "Junior",
-    role: "Le showman",
+    fullName: "Modjissola Kira",
+    alias: "E mi Junior",
+    role: "Chef de Guerre",
     color: "#4FD8FF",
     photo: "/membres/rossoul.jpg",
     bio: "Rossoul, alias Junior, est le showman du groupe. Il transforme n'importe quel moment en spectacle. Ses entrées sont toujours remarquées, ses sorties jamais discrètes.",

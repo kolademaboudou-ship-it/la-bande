@@ -29,6 +29,14 @@ export default function Crew() {
           </FadeIn>
         ))}
       </div>
+
+      {/* Photo d'ensemble */}
+      <FadeIn delay={200}>
+        <div className="mt-6 md:mt-10 rounded-[22px] md:rounded-[32px] overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/membres/groupe.jpg" alt="Stéphane, Koladé et Rossoul" className="w-full h-[320px] md:h-[480px] object-cover object-top" />
+        </div>
+      </FadeIn>
     </section>
   );
 }
@@ -46,16 +54,16 @@ function MemberCard({
       className={`card-hover flex flex-col gap-[10px] md:gap-[14px] p-[10px] md:p-[14px] rounded-[20px] md:rounded-3xl bg-surface border border-line text-text no-underline ${className}`}
     >
       <div
-        className="w-full aspect-square rounded-[14px] md:rounded-2xl flex items-end p-[10px] md:p-[14px] text-xs md:text-[13px] font-semibold text-dark box-border"
+        className="w-full aspect-square rounded-[14px] md:rounded-2xl overflow-hidden"
         style={{ background: member.color }}
       >
-        <span className="md:hidden">Photo</span>
-        <span className="hidden md:inline">Photo de&nbsp;{member.name}</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={member.photo} alt={member.name} className="w-full h-full object-cover" />
       </div>
       <div className="px-1 pb-1 md:pb-[6px]">
         <div className="font-heading font-bold text-base md:text-xl">
           {member.name}
-          {"alias" in member && member.alias ? <span className="text-muted font-normal text-sm md:text-base"> aka {member.alias}</span> : null}
+          {"alias" in member ? <span className="text-muted font-normal text-sm md:text-base"> aka {(member as { alias: string }).alias}</span> : null}
         </div>
         <div className="hidden md:block text-muted text-[13px] mt-[2px]">{member.fullName}</div>
         <div className="hidden md:block mt-[4px] text-faint text-[14px]">{member.role}</div>
