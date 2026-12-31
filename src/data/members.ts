@@ -37,8 +37,8 @@ export const members = [
   },
   {
     slug: "frederic",
-    name: "Frédéric",
-    fullName: "Frédéric HOUNMINTIN",
+    name: "Babylonias",
+    fullName: "Frédéric HOUNTINME",
     alias: "L'intello, Laté du groupe",
     role: "L'intello du groupe",
     color: "#FFB23F",

@@ -26,7 +26,7 @@ function toVideo(entry: unknown): Video | null {
   const e = entry as Record<string, unknown>;
   if (typeof e.slug !== "string" || typeof e.title !== "string" || typeof e.src !== "string") return null;
   if (typeof e.date !== "string" || !isEventSlug(e.event)) return null;
-  return {
+  const video: Video = {
     slug: e.slug,
     title: e.title,
     src: e.src,
@@ -37,6 +37,15 @@ function toVideo(entry: unknown): Video | null {
     thumbnail: optionalText(e.thumbnail),
     description: optionalText(e.description),
   };
+  if (Array.isArray(e.images)) video.images = e.images.filter((p): p is string => typeof p === "string");
+  if (typeof e.imageDuration === "number") video.imageDuration = e.imageDuration;
+  if (typeof e.sound === "object" && e.sound !== null) {
+    const s = e.sound as Record<string, unknown>;
+    if (typeof s.id === "string" && typeof s.path === "string") {
+      video.sound = { id: s.id, path: s.path, start: typeof s.start === "number" ? s.start : undefined, end: typeof s.end === "number" ? s.end : undefined };
+    }
+  }
+  return video;
 }
 
 export async function fetchPublishedVideos(): Promise<Video[]> {

@@ -19,6 +19,9 @@ export type PublishInput = PublicationDetails & {
   src: string;
   duration?: string;
   thumbnail?: string;
+  images?: string[];
+  sound?: { id: string; path: string; start?: number; end?: number };
+  imageDuration?: number;
 };
 
 export type UnusedFile = { key: string; size: number; lastModified: string };

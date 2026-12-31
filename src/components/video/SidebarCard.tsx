@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Video } from "@/data/types";
 import { getEvent, formatDateShort } from "@/lib/queries";
 import { parseSource, sourceLabel, thumbnailUrl } from "@/lib/source";
-import { PlayIcon } from "@/components/ui/Icons";
+import { PlayIcon, GalleryIcon } from "@/components/ui/Icons";
 import ViewCount from "@/components/ui/ViewCount";
 
 export default function SidebarCard({ video, views }: { video: Video; views?: number }) {
@@ -33,7 +33,7 @@ export default function SidebarCard({ video, views }: { video: Video; views?: nu
           </span>
         )}
         <span className="w-9 h-9 rounded-full bg-dark flex items-center justify-center" style={{ color: event.color }}>
-          <PlayIcon size={14} />
+          {source.type === "carrousel" ? <GalleryIcon size={14} /> : <PlayIcon size={14} />}
         </span>
       </div>
       <div className="flex-1 min-w-0 flex flex-col gap-1 py-[2px]">

@@ -25,6 +25,22 @@ export function validatePublication(input: PublishInput): Omit<Video, "slug"> | 
   const details = validateDetails(input);
   if (typeof details === "string") return details;
 
+  const isCarousel = input.src === "carrousel";
+
+  if (isCarousel) {
+    if (!input.images || input.images.length < 2) return "Un carrousel doit contenir au moins 2 images.";
+    if (input.images.length > 20) return "20 images maximum par carrousel.";
+    if (!input.images.every((p) => /^\/images\/[\w-]+\.(jpg|png|webp)$/.test(p))) return "Une des images est invalide.";
+    return {
+      ...details,
+      src: "carrousel",
+      thumbnail: input.images[0],
+      images: input.images,
+      sound: input.sound || undefined,
+      imageDuration: input.imageDuration || 5,
+    };
+  }
+
   const isUploadedFile = /^\/videos\/[\w-]+\.(mp4|mov|webm)$/.test(input.src);
   if (!isUploadedFile) {
     try {

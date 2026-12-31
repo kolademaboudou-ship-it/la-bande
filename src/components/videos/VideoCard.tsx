@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Video } from "@/data/types";
 import { getEvent, formatDateShort, peopleLabel } from "@/lib/queries";
 import { parseSource, sourceLabel, thumbnailUrl } from "@/lib/source";
-import { PlayIcon } from "@/components/ui/Icons";
+import { PlayIcon, GalleryIcon } from "@/components/ui/Icons";
 import ViewCount from "@/components/ui/ViewCount";
 
 export default function VideoCard({ video, views }: { video: Video; views?: number }) {
@@ -41,10 +41,21 @@ export default function VideoCard({ video, views }: { video: Video; views?: numb
           className="w-[52px] h-[52px] md:w-[72px] md:h-[72px] rounded-full bg-dark flex items-center justify-center"
           style={{ color: event.color }}
         >
-          <PlayIcon size={22} />
-          <span className="hidden md:inline absolute">
-            <PlayIcon size={28} />
-          </span>
+          {source.type === "carrousel" ? (
+            <>
+              <GalleryIcon size={22} />
+              <span className="hidden md:inline absolute">
+                <GalleryIcon size={28} />
+              </span>
+            </>
+          ) : (
+            <>
+              <PlayIcon size={22} />
+              <span className="hidden md:inline absolute">
+                <PlayIcon size={28} />
+              </span>
+            </>
+          )}
         </span>
         <span className="absolute left-[10px] md:left-4 right-[10px] md:right-4 bottom-[10px] md:bottom-[14px] font-heading font-black text-[13px] md:text-[22px] leading-tight text-dark uppercase">
           {event.name}

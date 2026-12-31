@@ -4,56 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { events } from "@/data/events";
 import { checkPublication, publishVideo } from "@/app/publier/actions";
-import { formatSize } from "@/lib/format-size";
 import type { StorageInfo } from "@/lib/publish-types";
 import { sendVideo, type SentVideo } from "@/lib/send-video";
 import FormField, { inputClass } from "./FormField";
 import PeoplePicker from "./PeoplePicker";
 import SourceField, { type SourceMode } from "./SourceField";
+import StorageBar from "./StorageBar";
+import CarouselFields from "./CarouselFields";
 
 const CODE_STORAGE_KEY = "la-bande-code";
 
 type Status = { kind: "idle" } | { kind: "working"; message: string } | { kind: "error"; message: string };
-
-function StorageBar({ storage, fileSize }: { storage: StorageInfo; fileSize: number | null }) {
-  const usedPercent = (storage.usedBytes / storage.totalBytes) * 100;
-  const filePercent = fileSize ? (fileSize / storage.totalBytes) * 100 : 0;
-  const remaining = storage.totalBytes - storage.usedBytes;
-  const wouldExceed = fileSize ? fileSize > remaining : false;
-
-  return (
-    <div className="flex flex-col gap-3 p-5 md:p-6 rounded-[22px] bg-surface2/50 border border-line/50">
-      <div className="flex items-center gap-2 text-sm font-bold text-text">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-        Stockage Cloudflare R2
-      </div>
-      <div className="h-2.5 rounded-full bg-bg overflow-hidden">
-        <div className="h-full rounded-full flex">
-          <div className="bg-hl h-full transition-all" style={{ width: `${usedPercent}%` }} />
-          {filePercent > 0 && (
-            <div
-              className={`h-full transition-all ${wouldExceed ? "bg-pink" : "bg-hl/40"}`}
-              style={{ width: `${Math.min(filePercent, 100 - usedPercent)}%` }}
-            />
-          )}
-        </div>
-      </div>
-      <div className="flex flex-wrap justify-between gap-2 text-xs">
-        <span className="text-muted">
-          {formatSize(storage.usedBytes)} utilisé{storage.objectCount > 0 ? ` (${storage.objectCount} fichier${storage.objectCount > 1 ? "s" : ""})` : ""}
-        </span>
-        <span className="text-muted font-semibold">
-          {formatSize(remaining)} disponible sur {formatSize(storage.totalBytes)}
-        </span>
-      </div>
-      {fileSize !== null && (
-        <div className={`text-xs font-semibold ${wouldExceed ? "text-pink" : "text-hl"}`}>
-          + {formatSize(fileSize)} pour cette vidéo{wouldExceed ? " — Pas assez d'espace !" : ""}
-        </div>
-      )}
-    </div>
-  );
-}
 
 function SectionCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
@@ -94,6 +55,9 @@ export default function PublishForm({ initialStorage }: { initialStorage: Storag
   const [mode, setMode] = useState<SourceMode>("file");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [fileSize, setFileSize] = useState<number | null>(null);
+  const [carouselImages, setCarouselImages] = useState<string[]>([]);
+  const [carouselSound, setCarouselSound] = useState<{ id: string; path: string; start: number; end: number } | null>(null);
+  const [imageDuration, setImageDuration] = useState(5);
   const codeRef = useRef<HTMLInputElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
 
@@ -116,7 +80,13 @@ export default function PublishForm({ initialStorage }: { initialStorage: Storag
 
     try {
       let video: SentVideo;
-      if (mode === "file") {
+      if (mode === "carrousel") {
+        if (carouselImages.length < 2) throw new Error("Ajoute au moins 2 images.");
+        setStatus({ kind: "working", message: "Publication…" });
+        const check = await checkPublication(code, details);
+        if (!check.ok) throw new Error(check.error);
+        video = { src: "carrousel" };
+      } else if (mode === "file") {
         const file = form.get("file");
         if (!(file instanceof File) || file.size === 0) throw new Error("Choisis un fichier vidéo.");
         setStatus({ kind: "working", message: "Vérification…" });
@@ -128,7 +98,12 @@ export default function PublishForm({ initialStorage }: { initialStorage: Storag
       }
 
       setStatus({ kind: "working", message: "Publication…" });
-      const result = await publishVideo(code, { ...video, ...details });
+      const extra = mode === "carrousel" ? {
+        images: carouselImages,
+        sound: carouselSound ?? undefined,
+        imageDuration,
+      } : {};
+      const result = await publishVideo(code, { ...video, ...details, ...extra });
       if (!result.ok) throw new Error(result.error);
 
       localStorage.setItem(CODE_STORAGE_KEY, code);
@@ -162,11 +137,23 @@ export default function PublishForm({ initialStorage }: { initialStorage: Storag
             <SectionCard>
               <SectionTitle>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-                La vidéo
+                {mode === "carrousel" ? "Le carrousel" : "La vidéo"}
               </SectionTitle>
               <SourceField mode={mode} onModeChange={setMode} onFileChange={(f) => setFileSize(f ? f.size : null)} />
+              {mode === "carrousel" && (
+                <CarouselFields
+                  code={codeRef.current?.value ?? ""}
+                  images={carouselImages}
+                  onImagesChange={setCarouselImages}
+                  sound={carouselSound}
+                  onSoundChange={setCarouselSound}
+                  imageDuration={imageDuration}
+                  onImageDurationChange={setImageDuration}
+                  disabled={working}
+                />
+              )}
               <FormField label="Titre">
-                <input name="title" required maxLength={120} placeholder="Il jure qu'il maîtrise le pas…" className={inputClass} />
+                <input name="title" required maxLength={120} placeholder={mode === "carrousel" ? "Soirée Weloveya en images…" : "Il jure qu'il maîtrise le pas…"} className={inputClass} />
               </FormField>
             </SectionCard>
           </div>
@@ -205,7 +192,7 @@ export default function PublishForm({ initialStorage }: { initialStorage: Storag
                   disabled={working}
                   className="w-full min-h-14 px-8 rounded-full border-0 bg-lime text-dark font-bold text-[17px] font-body cursor-pointer disabled:opacity-60 disabled:cursor-wait transition-transform active:scale-[0.98]"
                 >
-                  {working ? "Patiente…" : "Publier la vidéo"}
+                  {working ? "Patiente…" : mode === "carrousel" ? "Publier le carrousel" : "Publier la vidéo"}
                 </button>
                 {status.kind === "error" && (
                   <p className="m-0 px-2 text-sm font-semibold text-pink text-center" aria-live="polite">

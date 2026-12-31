@@ -20,9 +20,12 @@ export default async function PublishPage() {
         Publier une vidéo
       </h1>
       <PublishForm initialStorage={storage} />
-      <div className="mt-8 max-w-[720px]">
+      <div className="mt-8 max-w-[720px] flex flex-col gap-2">
         <Link href="/publier/gerer" className="text-sm font-semibold text-muted hover:text-text no-underline">
           Modifier ou supprimer une vidéo &rarr;
+        </Link>
+        <Link href="/publier/sons" className="text-sm font-semibold text-muted hover:text-text no-underline">
+          Gérer les sons pour les carrousels &rarr;
         </Link>
       </div>
     </section>

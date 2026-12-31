@@ -8,6 +8,7 @@ import { viewsOf } from "@/lib/track-view";
 import { parseSource, sourceLabel, externalUrl, thumbnailUrl } from "@/lib/source";
 import { site } from "@/data/site";
 import VideoPlayerWrapper from "@/components/video/VideoPlayerWrapper";
+import CarouselPlayer from "@/components/video/CarouselPlayer";
 import ShareButton from "@/components/video/ShareButton";
 import SidebarCard from "@/components/video/SidebarCard";
 import VideoCard from "@/components/videos/VideoCard";
@@ -70,21 +71,30 @@ export default async function VideoPage({
         {/* Colonne gauche : player + infos */}
         <div className="flex-1 min-w-0 flex flex-col gap-5">
           <div className="w-full max-h-[70vh] rounded-[32px] overflow-hidden bg-dark flex items-center justify-center">
-            <VideoPlayerWrapper
-              slug={video.slug}
-              title={video.title}
-              source={source}
-              eventColor={event.color}
-              eventName={event.name}
-              customThumbnail={video.thumbnail}
-              nextVideos={related.slice(0, 3).map((v) => ({
-                slug: v.slug,
-                title: v.title,
-                src: v.src,
-                event: v.event,
-                thumbnail: v.thumbnail,
-              }))}
-            />
+            {source.type === "carrousel" && video.images ? (
+              <CarouselPlayer
+                images={video.images}
+                sound={video.sound}
+                imageDuration={video.imageDuration}
+                eventColor={event.color}
+              />
+            ) : (
+              <VideoPlayerWrapper
+                slug={video.slug}
+                title={video.title}
+                source={source}
+                eventColor={event.color}
+                eventName={event.name}
+                customThumbnail={video.thumbnail}
+                nextVideos={related.slice(0, 3).map((v) => ({
+                  slug: v.slug,
+                  title: v.title,
+                  src: v.src,
+                  event: v.event,
+                  thumbnail: v.thumbnail,
+                }))}
+              />
+            )}
           </div>
 
           {/* Infos sous le player */}

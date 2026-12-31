@@ -67,6 +67,30 @@ export async function requestUploadUrls(
   }
 }
 
+const IMAGE_EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+const MAX_IMAGE_MB = 10;
+
+export async function requestImageUploadUrl(
+  code: string,
+  file: { type: string; size: number }
+): Promise<ActionResult<{ path: string; uploadUrl: string }>> {
+  if (!codeIsValid(code)) return { ok: false, error: WRONG_CODE };
+  const ext = IMAGE_EXTENSIONS[file.type];
+  if (!ext) return { ok: false, error: "Format non accepté : envoie un JPG, PNG ou WebP." };
+  if (file.size > MAX_IMAGE_MB * 1024 * 1024) return { ok: false, error: `L'image dépasse ${MAX_IMAGE_MB} Mo.` };
+  try {
+    const key = `images/${Date.now()}-${randomBytes(4).toString("hex")}.${ext}`;
+    const uploadUrl = await createUploadUrl(key, file.type);
+    return { ok: true, value: { path: `/${key}`, uploadUrl } };
+  } catch (error) {
+    return failure(error);
+  }
+}
+
 const FREE_TIER_BYTES = 10 * 1024 * 1024 * 1024;
 
 export async function getStorageUsage(): Promise<StorageInfo | null> {
@@ -112,6 +136,12 @@ export async function deleteVideo(code: string, slug: string): Promise<ActionRes
     const deletes: Promise<void>[] = [];
     if (src.startsWith("/videos/")) deletes.push(deleteR2Object(src.slice(1)));
     if (thumb.startsWith("/miniatures/")) deletes.push(deleteR2Object(thumb.slice(1)));
+    const images = Array.isArray(entry.images) ? entry.images : [];
+    for (const img of images) {
+      if (typeof img === "string" && img.startsWith("/images/")) {
+        deletes.push(deleteR2Object(img.slice(1)));
+      }
+    }
     await Promise.allSettled(deletes);
     updateTag(VIDEOS_TAG);
     return { ok: true, value: undefined };

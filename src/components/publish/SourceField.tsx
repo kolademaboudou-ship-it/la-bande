@@ -1,11 +1,12 @@
 import { COMPRESS_ABOVE_MB } from "@/lib/publish-types";
 import FormField, { inputClass } from "./FormField";
 
-export type SourceMode = "file" | "link";
+export type SourceMode = "file" | "link" | "carrousel";
 
 const MODES: { value: SourceMode; label: string }[] = [
   { value: "file", label: "Envoyer un fichier" },
   { value: "link", label: "Coller un lien" },
+  { value: "carrousel", label: "Carrousel d\u2019images" },
 ];
 
 export default function SourceField({
@@ -36,7 +37,7 @@ export default function SourceField({
         ))}
       </div>
 
-      {mode === "file" ? (
+      {mode === "file" && (
         <FormField label="Fichier vidéo" hint={`MP4, MOV ou WebM. Au-delà de ${COMPRESS_ABOVE_MB} Mo, la vidéo est compressée avant l'envoi.`}>
           <input
             type="file"
@@ -47,7 +48,8 @@ export default function SourceField({
             className="w-full p-4 rounded-[22px] bg-bg border-2 border-dashed border-line text-text file:mr-4 file:px-4 file:py-2 file:rounded-full file:border-0 file:bg-lime file:text-dark file:font-bold file:cursor-pointer"
           />
         </FormField>
-      ) : (
+      )}
+      {mode === "link" && (
         <FormField label="Lien TikTok ou YouTube" hint="Le lien complet, pas un lien court vm.tiktok.com.">
           <input
             type="url"

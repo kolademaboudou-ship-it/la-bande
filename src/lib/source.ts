@@ -3,14 +3,17 @@ import { site } from "@/data/site";
 export type VideoSource =
   | { type: "youtube"; id: string }
   | { type: "tiktok"; id: string }
-  | { type: "local"; path: string };
+  | { type: "local"; path: string }
+  | { type: "carrousel" };
 
 export function mediaUrl(path: string): string {
-  const isHostedFile = path.startsWith("/videos/") || path.startsWith("/miniatures/");
+  const isHostedFile = path.startsWith("/videos/") || path.startsWith("/miniatures/") || path.startsWith("/images/");
   return isHostedFile ? `${site.mediaUrl}${path}` : path;
 }
 
 export function parseSource(src: string): VideoSource {
+  if (src === "carrousel") return { type: "carrousel" };
+
   if (src.startsWith("/videos/")) {
     return { type: "local", path: mediaUrl(src) };
   }
@@ -43,6 +46,7 @@ export function sourceLabel(type: VideoSource["type"]): string {
     case "youtube": return "YouTube";
     case "tiktok": return "TikTok";
     case "local": return "Vidéo";
+    case "carrousel": return "Carrousel";
   }
 }
 
@@ -55,10 +59,11 @@ export function thumbnailUrl(src: VideoSource, custom?: string): string | null {
 export function embedUrl(src: VideoSource): string {
   if (src.type === "youtube") return `https://www.youtube-nocookie.com/embed/${src.id}`;
   if (src.type === "tiktok") return `https://www.tiktok.com/player/v1/${src.id}`;
+  if (src.type === "carrousel") return "";
   return src.path;
 }
 
 export function externalUrl(src: string, source: VideoSource): string | null {
-  if (source.type === "local") return null;
+  if (source.type === "local" || source.type === "carrousel") return null;
   return src;
 }

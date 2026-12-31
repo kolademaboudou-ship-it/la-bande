@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { PlayIcon } from "@/components/ui/Icons";
+import { getAllVideos } from "@/lib/videos";
 
-export default function Hero() {
+export default async function Hero() {
+  const count = (await getAllVideos()).length;
   return (
     <section className="max-w-[1280px] mx-auto px-5 md:px-8 pt-7 md:pt-[72px] pb-14 md:pb-24 relative">
       <p className="mb-4 font-bold tracking-[2px] md:tracking-[3px] uppercase text-xs md:text-sm text-pink">
@@ -38,7 +40,7 @@ export default function Hero() {
 
       {/* Video count badge */}
       <div className="absolute -top-10 right-3 md:top-16 md:right-10 w-[72px] h-[72px] md:w-[150px] md:h-[150px] rounded-full bg-hotpink text-dark flex flex-col items-center justify-center text-center font-heading font-black text-[10px] md:text-[15px] leading-tight -rotate-[6deg] md:-rotate-6 z-10">
-        <span className="text-[28px] md:text-[44px] leading-none">99+</span>
+        <span className="text-[28px] md:text-[44px] leading-none">{count}</span>
         <span>VIDÉOS</span>
         <span className="hidden md:block">SANS FILTRE</span>
       </div>
