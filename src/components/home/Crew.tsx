@@ -11,6 +11,8 @@ const GALLERY = [
   { src: "/galerie/06-selfie.jpg", alt: "Selfie" },
   { src: "/galerie/02-profil.jpg", alt: "De profil" },
   { src: "/galerie/10-grimace.jpg", alt: "Grimaces", wide: true },
+  { src: "/galerie/12-festival.jpg", alt: "Au festival" },
+  { src: "/galerie/13-feux.jpg", alt: "Feux d'artifice" },
 ];
 
 export default function Crew() {
