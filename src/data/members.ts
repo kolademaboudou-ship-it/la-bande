@@ -21,7 +21,7 @@ export const members = [
   {
     slug: "rossoul",
     name: "Rossoul",
-    fullName: "BOUKARY Rossoul",
+    fullName: "Rossoul BOUKARY",
     alias: "Modjissola Kira — E mi Junior",
     role: "Chef de Guerre",
     color: "#4FD8FF",
